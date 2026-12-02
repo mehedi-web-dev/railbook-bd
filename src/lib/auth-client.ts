@@ -2,7 +2,9 @@ import { adminClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 const apiBaseUrl =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+  process.env.NEXT_PUBLIC_SERVER_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  'http://localhost:5000';
 
 export const authClient = createAuthClient({
   baseURL: apiBaseUrl,

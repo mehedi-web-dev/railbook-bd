@@ -54,13 +54,9 @@ export const auth = betterAuth({
     max: 100,
   },
   user: {
+    // Better Auth already provides built-in `image` field for profileImage
     additionalFields: {
       phone: {
-        type: 'string',
-        required: false,
-        input: true,
-      },
-      profileImage: {
         type: 'string',
         required: false,
         input: true,

@@ -3,12 +3,16 @@ import type { Server } from 'node:http';
 import { after, before, describe, it, mock } from 'node:test';
 
 // Provide safe test defaults before importing app/config modules
-process.env.NODE_ENV ??= 'test';
-process.env.CLIENT_URL ??= 'http://localhost:3000';
-process.env.BETTER_AUTH_URL ??= 'http://localhost:5000';
-process.env.BETTER_AUTH_SECRET ??=
-  'railbook-bd-test-secret-minimum-32-characters-long';
-process.env.MONGODB_URI ??= 'mongodb://127.0.0.1:27017/railbook-bd-test';
+Object.assign(process.env, {
+  NODE_ENV: process.env.NODE_ENV ?? 'test',
+  CLIENT_URL: process.env.CLIENT_URL ?? 'http://localhost:3000',
+  BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? 'http://localhost:5000',
+  BETTER_AUTH_SECRET:
+    process.env.BETTER_AUTH_SECRET ??
+    'railbook-bd-test-secret-minimum-32-characters-long',
+  MONGODB_URI:
+    process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/railbook-bd-test',
+});
 
 const { default: app } = await import('../src/app.js');
 const { auth } = await import('../src/config/auth.js');
@@ -205,9 +209,60 @@ describe('RailBook BD — Better Auth Security & Middleware Tests', () => {
     }
   });
 
-  it('configures HTTP-only cookie security attributes', () => {
+  it('rejects banned user accounts on protected routes with 403', async () => {
+    const restore = mock.method(auth.api, 'getSession', async () => ({
+      session: {
+        id: 'sess-banned',
+        userId: 'user-banned',
+        token: 'tok-banned',
+        expiresAt: new Date(Date.now() + 3_600_000),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      user: {
+        id: 'user-banned',
+        email: 'banned@railbook.bd',
+        name: 'Banned User',
+        emailVerified: false,
+        role: 'user',
+        banned: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    }));
+
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/auth/me`);
+      const body = (await res.json()) as { success: boolean; message: string };
+
+      assert.equal(res.status, 403);
+      assert.equal(body.success, false);
+      assert.equal(body.message, 'Account is suspended');
+    } finally {
+      restore.mock.restore();
+    }
+  });
+
+  it('rejects unknown routes with 404 JSON error response', async () => {
+    const res = await fetch(`${baseUrl}/api/v1/nonexistent`);
+    const body = (await res.json()) as {
+      success: boolean;
+      message: string;
+      errors: unknown[];
+    };
+
+    assert.equal(res.status, 404);
+    assert.equal(body.success, false);
+    assert.ok(Array.isArray(body.errors));
+  });
+
+  it('configures HTTP-only cookies, rate limiting, and email/password auth', () => {
     const attrs = auth.options.advanced?.defaultCookieAttributes;
     assert.equal(attrs?.httpOnly, true);
     assert.equal(auth.options.basePath, '/api/auth');
+    assert.equal(auth.options.emailAndPassword?.enabled, true);
+    assert.equal(auth.options.rateLimit?.enabled, true);
+    assert.ok(Array.isArray(auth.options.plugins));
+    assert.equal(auth.options.plugins.length, 1);
   });
 });
