@@ -1,3 +1,4 @@
+import { MongoClient } from 'mongodb';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -9,6 +10,13 @@ const READY_STATE_MAP: Record<number, string> = {
 };
 
 let listenersRegistered = false;
+let isMongoClientConnected = false;
+
+export const mongoClient = new MongoClient(env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 5000,
+});
+
+export const getMongoDb = () => mongoClient.db();
 
 export const connectDatabase = async (): Promise<void> => {
   if (!listenersRegistered) {
@@ -24,6 +32,11 @@ export const connectDatabase = async (): Promise<void> => {
   }
 
   try {
+    if (!isMongoClientConnected) {
+      await mongoClient.connect();
+      isMongoClientConnected = true;
+    }
+
     const connection = await mongoose.connect(env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000,
     });
@@ -40,8 +53,14 @@ export const connectDatabase = async (): Promise<void> => {
 export const disconnectDatabase = async (): Promise<void> => {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.connection.close();
-    console.log('🔌 MongoDB connection closed');
   }
+
+  if (isMongoClientConnected) {
+    await mongoClient.close();
+    isMongoClientConnected = false;
+  }
+
+  console.log('🔌 MongoDB connections closed');
 };
 
 export const getDatabaseStatus = () => {
