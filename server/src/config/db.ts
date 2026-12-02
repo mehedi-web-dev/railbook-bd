@@ -1,0 +1,54 @@
+import mongoose from 'mongoose';
+import { env } from './env.js';
+
+const READY_STATE_MAP: Record<number, string> = {
+  0: 'disconnected',
+  1: 'connected',
+  2: 'connecting',
+  3: 'disconnecting',
+};
+
+let listenersRegistered = false;
+
+export const connectDatabase = async (): Promise<void> => {
+  if (!listenersRegistered) {
+    mongoose.connection.on('error', (error) => {
+      console.error('❌ MongoDB connection error:', error.message);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      console.warn('⚠️ MongoDB disconnected');
+    });
+
+    listenersRegistered = true;
+  }
+
+  try {
+    const connection = await mongoose.connect(env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+    });
+    console.log(
+      `✅ MongoDB connected: ${connection.connection.host}/${connection.connection.name}`
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('❌ Failed to connect to MongoDB:', message);
+    throw error;
+  }
+};
+
+export const disconnectDatabase = async (): Promise<void> => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.connection.close();
+    console.log('🔌 MongoDB connection closed');
+  }
+};
+
+export const getDatabaseStatus = () => {
+  const readyState = mongoose.connection.readyState;
+  return {
+    connected: readyState === 1,
+    readyState,
+    state: READY_STATE_MAP[readyState] ?? 'unknown',
+  };
+};
