@@ -230,6 +230,47 @@ export interface TranslationContent {
     pageLabel: string;
     backToHome: string;
   };
+  booking: {
+    selectSeatsAndBook: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    selectCoach: string;
+    seatMapTitle: string;
+    legendAvailable: string;
+    legendSelected: string;
+    legendHeld: string;
+    legendBooked: string;
+    selectedSeatsLabel: string;
+    maxSeatsHint: string;
+    passengerDetailsTitle: string;
+    passengerForSeat: string;
+    fullName: string;
+    age: string;
+    gender: string;
+    male: string;
+    female: string;
+    other: string;
+    idType: string;
+    nid: string;
+    birthCert: string;
+    passport: string;
+    idNumber: string;
+    phoneOptional: string;
+    confirmHoldButton: string;
+    holdingSeats: string;
+    holdSuccessTitle: string;
+    bookingReference: string;
+    holdExpiresIn: string;
+    holdExpired: string;
+    paymentPhaseNotice: string;
+    cancelHold: string;
+    cancelling: string;
+    bookingCancelled: string;
+    noBookingsYet: string;
+    loadingBookings: string;
+    statusLabel: string;
+    seatsLabel: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -537,6 +578,49 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       pageLabel: "Page",
       backToHome: "Back to Home",
     },
+    booking: {
+      selectSeatsAndBook: "Select Seats & Book",
+      pageTitle: "Seat Selection & Passenger Details",
+      pageSubtitle:
+        "Choose your coach and seats to place a temporary hold while preparing your booking.",
+      selectCoach: "Select Coach",
+      seatMapTitle: "Coach Seat Map",
+      legendAvailable: "Available",
+      legendSelected: "Selected",
+      legendHeld: "Held",
+      legendBooked: "Booked",
+      selectedSeatsLabel: "Selected Seats",
+      maxSeatsHint: "You can select up to 4 seats per booking.",
+      passengerDetailsTitle: "Passenger Details",
+      passengerForSeat: "Passenger for Seat",
+      fullName: "Full Name",
+      age: "Age",
+      gender: "Gender",
+      male: "Male",
+      female: "Female",
+      other: "Other",
+      idType: "ID Type",
+      nid: "National ID (NID)",
+      birthCert: "Birth Certificate",
+      passport: "Passport",
+      idNumber: "ID Number",
+      phoneOptional: "Phone (Optional)",
+      confirmHoldButton: "Hold Seats & Prepare Booking",
+      holdingSeats: "Reserving seats...",
+      holdSuccessTitle: "Seats Held — Ready for Payment",
+      bookingReference: "Booking Reference",
+      holdExpiresIn: "Hold expires in",
+      holdExpired: "Seat hold expired",
+      paymentPhaseNotice:
+        "Payment processing will be connected in the next phase. Your seats are currently held until the countdown expires.",
+      cancelHold: "Cancel Hold",
+      cancelling: "Cancelling...",
+      bookingCancelled: "Booking hold cancelled and seats released.",
+      noBookingsYet: "You have no bookings yet.",
+      loadingBookings: "Loading your bookings...",
+      statusLabel: "Status",
+      seatsLabel: "Seats",
+    },
   },
   bn: {
     nav: {
@@ -843,6 +927,49 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       nextPage: "পরবর্তী",
       pageLabel: "পৃষ্ঠা",
       backToHome: "হোমপেজে ফিরে যান",
+    },
+    booking: {
+      selectSeatsAndBook: "আসন নির্বাচন ও বুকিং",
+      pageTitle: "আসন নির্বাচন ও যাত্রীর তথ্য",
+      pageSubtitle:
+        "আপনার কোচ ও আসন নির্বাচন করে সাময়িকভাবে হোল্ড করুন এবং বুকিং প্রস্তুত করুন।",
+      selectCoach: "কোচ নির্বাচন করুন",
+      seatMapTitle: "কোচের আসন বিন্যাস",
+      legendAvailable: "খালি",
+      legendSelected: "নির্বাচিত",
+      legendHeld: "হোল্ড করা",
+      legendBooked: "বুকড",
+      selectedSeatsLabel: "নির্বাচিত আসন",
+      maxSeatsHint: "প্রতি বুকিংয়ে সর্বোচ্চ ৪টি আসন নির্বাচন করা যাবে।",
+      passengerDetailsTitle: "যাত্রীদের তথ্য",
+      passengerForSeat: "আসনের যাত্রী",
+      fullName: "পূর্ণ নাম",
+      age: "বয়স",
+      gender: "লিঙ্গ",
+      male: "পুরুষ",
+      female: "নারী",
+      other: "অন্যান্য",
+      idType: "পরিচয়পত্রের ধরন",
+      nid: "জাতীয় পরিচয়পত্র (NID)",
+      birthCert: "জন্ম নিবন্ধন",
+      passport: "পাসপোর্ট",
+      idNumber: "পরিচয়পত্র নম্বর",
+      phoneOptional: "মোবাইল নম্বর (ঐচ্ছিক)",
+      confirmHoldButton: "আসন হোল্ড ও বুকিং প্রস্তুত করুন",
+      holdingSeats: "আসন হোল্ড করা হচ্ছে...",
+      holdSuccessTitle: "আসন হোল্ড সম্পন্ন — পেমেন্টের জন্য প্রস্তুত",
+      bookingReference: "বুকিং রেফারেন্স",
+      holdExpiresIn: "হোল্ডের সময় বাকি",
+      holdExpired: "আসন হোল্ডের মেয়াদ শেষ",
+      paymentPhaseNotice:
+        "পরবর্তী ধাপে পেমেন্ট সিস্টেম যুক্ত হবে। কাউন্টডাউন শেষ হওয়ার আগ পর্যন্ত আপনার আসন হোল্ড অবস্থায় থাকবে।",
+      cancelHold: "হোল্ড বাতিল করুন",
+      cancelling: "বাতিল হচ্ছে...",
+      bookingCancelled: "বুকিং হোল্ড বাতিল করা হয়েছে এবং আসন মুক্ত হয়েছে।",
+      noBookingsYet: "আপনার এখনো কোনো বুকিং নেই।",
+      loadingBookings: "আপনার বুকিং তালিকা লোড হচ্ছে...",
+      statusLabel: "অবস্থা",
+      seatsLabel: "আসন",
     },
   },
 };

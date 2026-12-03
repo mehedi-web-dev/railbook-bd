@@ -658,7 +658,7 @@ export function SearchResultsClient() {
                     </div>
                   </div>
 
-                  {/* Right: Honest Fare & Availability Status */}
+                  {/* Right: Honest Fare, Availability Status & Book CTA */}
                   <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 lg:max-w-[240px]">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {t.searchPage.fareLabel}
@@ -671,6 +671,17 @@ export function SearchResultsClient() {
                     <p className="mt-1.5 text-xs text-slate-600">
                       {t.searchPage.seatAvailabilityNotice}
                     </p>
+                    <Link
+                      href={`/book?scheduleId=${encodeURIComponent(
+                        item.scheduleId
+                      )}&date=${encodeURIComponent(
+                        results.searchMeta.date
+                      )}&passengers=${results.searchMeta.passengers}`}
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#087443] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#064E32]"
+                    >
+                      <span>{t.booking.selectSeatsAndBook}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
 

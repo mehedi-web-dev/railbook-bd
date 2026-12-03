@@ -116,9 +116,14 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
-async function fetchApi<T>(path: string): Promise<T> {
+async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
     credentials: "include",
+    headers: {
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(init?.headers ?? {}),
+    },
   });
   const json = (await res.json()) as ApiEnvelope<T> & {
     errors?: { field?: string; message?: string }[];
@@ -197,4 +202,133 @@ export async function fetchSeatsByCoachApi(
     pagination: PaginationMeta;
   }>(`/api/v1/seats/coach/${encodeURIComponent(coachId)}?limit=100`);
   return data.items;
+}
+
+export interface ScheduleDetail {
+  _id: string;
+  train: {
+    _id: string;
+    name: string;
+    nameBn: string;
+    trainNumber: string;
+    trainType: string;
+    coachClasses: string[];
+  };
+  route: {
+    _id: string;
+    routeCode: string;
+    distance: number;
+    estimatedDuration: number;
+  };
+  departureStation: { _id: string; name: string; nameBn: string; code: string };
+  arrivalStation: { _id: string; name: string; nameBn: string; code: string };
+  departureTime: string;
+  arrivalTime: string;
+  journeyDuration: number;
+}
+
+export interface SeatWithAvailability {
+  _id: string;
+  seatNumber: string;
+  seatType: string;
+  seatPosition: string;
+  status: "AVAILABLE" | "HELD" | "BOOKED";
+  expiresAt: string | null;
+}
+
+export interface SeatAvailabilityResponse {
+  scheduleId: string;
+  journeyDate: string;
+  coach: BackendCoach;
+  seats: SeatWithAvailability[];
+}
+
+export interface BookingPassengerPayload {
+  fullName: string;
+  age: number;
+  gender: "Male" | "Female" | "Other";
+  idType: "NID" | "BirthCertificate" | "Passport";
+  idNumber: string;
+  phone?: string;
+  seatId: string;
+}
+
+export interface BackendBooking {
+  _id: string;
+  bookingReference: string;
+  userId: string;
+  train: { _id: string; name: string; nameBn: string; trainNumber: string };
+  coach: { _id: string; coachCode: string; coachClass: string };
+  departureStation: { _id: string; name: string; nameBn: string; code: string };
+  arrivalStation: { _id: string; name: string; nameBn: string; code: string };
+  journeyDate: string;
+  passengerCount: number;
+  coachClass: string;
+  passengers: (BookingPassengerPayload & { seatNumber: string })[];
+  fareBreakdown: {
+    baseFare: number | null;
+    vat: number | null;
+    serviceCharge: number | null;
+    fareStatus: "UNAVAILABLE" | "VERIFIED";
+  };
+  totalAmount: number | null;
+  bookingStatus:
+    | "PENDING_PAYMENT"
+    | "CONFIRMED"
+    | "EXPIRED"
+    | "CANCELLED"
+    | "FAILED";
+  paymentStatus: "UNPAID" | "PAID" | "FAILED" | "REFUNDED";
+  expiresAt: string;
+  createdAt: string;
+}
+
+export async function fetchScheduleByIdApi(
+  scheduleId: string
+): Promise<ScheduleDetail> {
+  return fetchApi<ScheduleDetail>(
+    `/api/v1/schedules/${encodeURIComponent(scheduleId)}`
+  );
+}
+
+export async function fetchSeatAvailabilityApi(
+  scheduleId: string,
+  journeyDate: string,
+  coachId: string
+): Promise<SeatAvailabilityResponse> {
+  const qs = new URLSearchParams({ scheduleId, journeyDate, coachId });
+  return fetchApi<SeatAvailabilityResponse>(
+    `/api/v1/bookings/seat-availability?${qs.toString()}`
+  );
+}
+
+export async function createBookingApi(payload: {
+  scheduleId: string;
+  coachId: string;
+  journeyDate: string;
+  selectedSeats: string[];
+  passengers: BookingPassengerPayload[];
+}): Promise<BackendBooking> {
+  return fetchApi<BackendBooking>("/api/v1/bookings", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchMyBookingsApi(): Promise<{
+  items: BackendBooking[];
+  pagination: PaginationMeta;
+}> {
+  return fetchApi<{ items: BackendBooking[]; pagination: PaginationMeta }>(
+    "/api/v1/bookings/my?limit=20"
+  );
+}
+
+export async function cancelBookingApi(
+  bookingId: string
+): Promise<BackendBooking> {
+  return fetchApi<BackendBooking>(
+    `/api/v1/bookings/${encodeURIComponent(bookingId)}/cancel`,
+    { method: "POST" }
+  );
 }

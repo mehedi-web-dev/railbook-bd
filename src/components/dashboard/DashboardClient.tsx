@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,9 +15,16 @@ import {
   CheckCircle2,
   AlertCircle,
   Search,
+  Loader2,
+  XCircle,
 } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  cancelBookingApi,
+  fetchMyBookingsApi,
+  type BackendBooking,
+} from "@/lib/railway-api";
 
 interface ExtendedUser {
   id: string;
@@ -31,13 +38,47 @@ interface ExtendedUser {
 }
 
 export function DashboardClient() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { data: session, refetch } = useSession();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [bookings, setBookings] = useState<BackendBooking[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const user = session?.user as ExtendedUser | undefined;
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchMyBookingsApi()
+      .then((res) => {
+        if (active) setBookings(res.items);
+      })
+      .catch(() => {
+        // Keep empty list gracefully if backend is unreachable in unit tests
+      })
+      .finally(() => {
+        if (active) setBookingsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   if (!user) return null;
+
+  const handleCancelBooking = async (bookingId: string) => {
+    setCancellingId(bookingId);
+    try {
+      const updated = await cancelBookingApi(bookingId);
+      setBookings((prev) =>
+        prev.map((b) => (b._id === bookingId ? updated : b))
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   const userInitial = user.name?.trim()?.charAt(0)?.toUpperCase() ?? "U";
   const preferredLangLabel =
@@ -222,12 +263,12 @@ export function DashboardClient() {
         </section>
       </div>
 
-      {/* Modular Future Booking Section */}
+      {/* Bookings & Seat Holds Section */}
       <section
         aria-labelledby="bookings-placeholder-heading"
-        className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-6 sm:p-8"
+        className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
       >
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E9F6EF] text-[#087443]">
               <TrainFront className="h-6 w-6" aria-hidden="true" />
@@ -239,9 +280,8 @@ export function DashboardClient() {
               >
                 {t.dashboard.bookingSectionTitle}
               </h2>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <span>{t.dashboard.bookingSectionDesc}</span>
+              <p className="mt-0.5 text-sm text-slate-600">
+                {t.dashboard.bookingSectionDesc}
               </p>
             </div>
           </div>
@@ -254,6 +294,78 @@ export function DashboardClient() {
             <span>{t.dashboard.planTripButton}</span>
           </Link>
         </div>
+
+        {bookingsLoading ? (
+          <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
+            <Loader2 className="h-4 w-4 animate-spin text-[#087443]" />
+            <span>{t.booking.loadingBookings}</span>
+          </div>
+        ) : bookings.length === 0 ? (
+          <p className="mt-6 flex items-center gap-2 text-sm text-slate-500">
+            <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span>{t.booking.noBookingsYet}</span>
+          </p>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {bookings.map((b) => (
+              <div
+                key={b._id}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-slate-900">
+                      {b.bookingReference}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        b.bookingStatus === "PENDING_PAYMENT"
+                          ? "bg-amber-100 text-amber-800"
+                          : b.bookingStatus === "CONFIRMED"
+                            ? "bg-[#E9F6EF] text-[#064E32]"
+                            : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {b.bookingStatus}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold text-slate-800">
+                    {lang === "en" ? b.train.name : b.train.nameBn} (#
+                    {b.train.trainNumber}) •{" "}
+                    {lang === "en"
+                      ? b.departureStation.name
+                      : b.departureStation.nameBn}{" "}
+                    →{" "}
+                    {lang === "en"
+                      ? b.arrivalStation.name
+                      : b.arrivalStation.nameBn}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {b.journeyDate} • {b.coach.coachCode} ({b.coachClass}) •{" "}
+                    {t.booking.seatsLabel}:{" "}
+                    {b.passengers.map((p) => p.seatNumber).join(", ")}
+                  </p>
+                </div>
+
+                {b.bookingStatus === "PENDING_PAYMENT" && (
+                  <button
+                    type="button"
+                    disabled={cancellingId === b._id}
+                    onClick={() => void handleCancelBooking(b._id)}
+                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 sm:self-center"
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    <span>
+                      {cancellingId === b._id
+                        ? t.booking.cancelling
+                        : t.booking.cancelHold}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

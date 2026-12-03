@@ -9,6 +9,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { notFoundHandler } from './middlewares/notFound.middleware.js';
 import authAccessRouter from './modules/auth/auth.route.js';
+import bookingRouter from './modules/bookings/booking.route.js';
 import coachRouter from './modules/coaches/coach.route.js';
 import healthRouter from './modules/health/health.route.js';
 import routeRouter from './modules/routes/route.route.js';
@@ -44,6 +45,7 @@ app.use('/api/v1/schedules', scheduleRouter);
 app.use('/api/v1/search', searchRouter);
 app.use('/api/v1/coaches', coachRouter);
 app.use('/api/v1/seats', seatRouter);
+app.use('/api/v1/bookings', bookingRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
