@@ -3,6 +3,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { auditLogService } from '../audit-logs/auditLog.service.js';
+import { adminImportService } from './admin.import.js';
 import { adminService } from './admin.service.js';
 
 export const adminController = {
@@ -78,5 +79,26 @@ export const adminController = {
     res
       .status(200)
       .json(new ApiResponse('Audit logs retrieved successfully', data));
+  }),
+
+  previewDataImport: asyncHandler(async (req: Request, res: Response) => {
+    const report = await adminImportService.preview(req.body);
+    res
+      .status(200)
+      .json(new ApiResponse('Import preview generated successfully', report));
+  }),
+
+  applyDataImport: asyncHandler(async (req: Request, res: Response) => {
+    if (!req.user?.id) {
+      throw new ApiError(401, 'Authentication required');
+    }
+    const result = await adminImportService.apply(
+      req.body,
+      req.user.id,
+      req.user.email
+    );
+    res
+      .status(200)
+      .json(new ApiResponse('Railway data import applied successfully', result));
   }),
 };

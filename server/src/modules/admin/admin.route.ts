@@ -4,6 +4,7 @@ import { validate } from '../../middlewares/validate.middleware.js';
 import { ticketController } from '../tickets/ticket.controller.js';
 import { adminListTicketsSchema } from '../tickets/ticket.validation.js';
 import { adminController } from './admin.controller.js';
+import { adminDataImportSchema } from './admin.import.js';
 import {
   adminAuditLogsQuerySchema,
   adminBookingsQuerySchema,
@@ -50,6 +51,16 @@ router.get(
   '/audit-logs',
   validate(adminAuditLogsQuerySchema),
   adminController.listAuditLogs
+);
+router.post(
+  '/import/preview',
+  validate(adminDataImportSchema),
+  adminController.previewDataImport
+);
+router.post(
+  '/import/apply',
+  validate(adminDataImportSchema),
+  adminController.applyDataImport
 );
 
 export default router;

@@ -8,6 +8,11 @@ import { corsOptions } from './config/cors.js';
 import { env } from './config/env.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { notFoundHandler } from './middlewares/notFound.middleware.js';
+import {
+  createRateLimiter,
+  nosqlSanitize,
+  requestLogger,
+} from './middlewares/security.middleware.js';
 import adminRouter from './modules/admin/admin.route.js';
 import authAccessRouter from './modules/auth/auth.route.js';
 import bookingRouter from './modules/bookings/booking.route.js';
@@ -24,21 +29,40 @@ import trainRouter from './modules/trains/train.route.js';
 
 const app = express();
 
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security & CORS middlewares (must run before Better Auth handler)
-app.use(helmet());
+app.use(
+  helmet({
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  })
+);
 app.use(cors(corsOptions));
 
-// Request logging
-app.use(morgan(env.LOG_LEVEL));
+// Structured request logging with request ID & token redaction
+app.use(requestLogger);
+if (env.NODE_ENV === 'development') {
+  app.use(morgan(env.LOG_LEVEL));
+}
 
 // Mount Better Auth BEFORE express.json() using Express 5 wildcard syntax
 app.all('/api/auth/*splat', toNodeHandler(auth));
 
-// Body parsers with size limits
+// Body parsers with size limits + NoSQL operator sanitization
 app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
+app.use(nosqlSanitize);
+
+const apiRateLimiter = createRateLimiter({
+  maxRequests: 300,
+  windowMs: 60_000,
+  message: 'Too many API requests. Please try again shortly.',
+});
 
 // API v1 routes
+app.use('/api/v1', apiRateLimiter);
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', authAccessRouter);
 app.use('/api/v1/stations', stationRouter);

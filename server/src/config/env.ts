@@ -78,9 +78,66 @@ const envSchema = z.object({
     .trim()
     .url()
     .default('http://localhost:5000/api/v1/payments/sslcommerz/ipn'),
+}).superRefine((data, ctx) => {
+  if (data.NODE_ENV !== 'production') return;
+
+  const isLocalUrl = (val: string) =>
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(val);
+
+  if (isLocalUrl(data.CLIENT_URL)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['CLIENT_URL'],
+      message: 'CLIENT_URL cannot point to localhost in production',
+    });
+  }
+
+  if (isLocalUrl(data.BETTER_AUTH_URL)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['BETTER_AUTH_URL'],
+      message: 'BETTER_AUTH_URL cannot point to localhost in production',
+    });
+  }
+
+  if (data.SSLCOMMERZ_MODE === 'production') {
+    if (!data.SSLCOMMERZ_STORE_ID) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SSLCOMMERZ_STORE_ID'],
+        message: 'SSLCOMMERZ_STORE_ID is required when SSLCOMMERZ_MODE=production',
+      });
+    }
+    if (!data.SSLCOMMERZ_STORE_PASSWORD) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SSLCOMMERZ_STORE_PASSWORD'],
+        message:
+          'SSLCOMMERZ_STORE_PASSWORD is required when SSLCOMMERZ_MODE=production',
+      });
+    }
+    for (const key of [
+      'SSLCOMMERZ_SUCCESS_URL',
+      'SSLCOMMERZ_FAIL_URL',
+      'SSLCOMMERZ_CANCEL_URL',
+      'SSLCOMMERZ_IPN_URL',
+    ] as const) {
+      if (isLocalUrl(data[key])) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `${key} cannot point to localhost in production payment mode`,
+        });
+      }
+    }
+  }
 });
 
-const parsedEnv = envSchema.safeParse(process.env);
+export function validateEnv(input: Record<string, string | undefined>) {
+  return envSchema.safeParse(input);
+}
+
+const parsedEnv = validateEnv(process.env);
 
 if (!parsedEnv.success) {
   console.error('❌ Invalid environment configuration:');

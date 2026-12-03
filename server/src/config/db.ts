@@ -14,6 +14,10 @@ let isMongoClientConnected = false;
 
 export const mongoClient = new MongoClient(env.MONGODB_URI, {
   serverSelectionTimeoutMS: 5000,
+  connectTimeoutMS: 10_000,
+  socketTimeoutMS: 45_000,
+  maxPoolSize: 20,
+  minPoolSize: 2,
 });
 
 export const getMongoDb = () => mongoClient.db();
@@ -39,6 +43,10 @@ export const connectDatabase = async (): Promise<void> => {
 
     const connection = await mongoose.connect(env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 10_000,
+      socketTimeoutMS: 45_000,
+      maxPoolSize: 20,
+      minPoolSize: 2,
     });
     console.log(
       `✅ MongoDB connected: ${connection.connection.host}/${connection.connection.name}`
