@@ -126,8 +126,14 @@ export function RegisterForm() {
         emailVerified: Boolean(result?.data?.user?.emailVerified),
         hasSession: Boolean(result?.data?.token || result?.data?.user),
       });
-    } catch {
-      setServerError(t.auth.errors.networkError);
+    } catch (err) {
+      if (err instanceof TypeError) {
+        setServerError(t.auth.errors.networkError);
+      } else {
+        setServerError(
+          err instanceof Error ? err.message : t.auth.errors.genericError
+        );
+      }
     } finally {
       setSubmitting(false);
     }

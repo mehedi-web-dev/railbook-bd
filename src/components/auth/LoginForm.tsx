@@ -84,8 +84,14 @@ export function LoginForm() {
       }
       router.push(callbackUrl);
       router.refresh();
-    } catch {
-      setServerError(t.auth.errors.networkError);
+    } catch (err) {
+      if (err instanceof TypeError) {
+        setServerError(t.auth.errors.networkError);
+      } else {
+        setServerError(
+          err instanceof Error ? err.message : t.auth.errors.genericError
+        );
+      }
     } finally {
       setSubmitting(false);
     }
