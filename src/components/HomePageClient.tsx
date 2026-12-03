@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { PopularRoutes } from "@/components/PopularRoutes";
@@ -82,9 +81,5 @@ function HomeContent() {
 }
 
 export function HomePageClient() {
-  return (
-    <LanguageProvider>
-      <HomeContent />
-    </LanguageProvider>
-  );
+  return <HomeContent />;
 }

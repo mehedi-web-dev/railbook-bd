@@ -15,4 +15,12 @@ export const authClient = createAuthClient({
   plugins: [adminClient()],
 });
 
-export const { signUp, signIn, signOut, useSession, getSession } = authClient;
+export const {
+  signUp,
+  signIn,
+  signOut,
+  useSession,
+  getSession,
+  requestPasswordReset,
+  resetPassword,
+} = authClient;

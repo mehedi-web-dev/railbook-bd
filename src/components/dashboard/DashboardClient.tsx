@@ -1,0 +1,260 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  User,
+  Mail,
+  Phone,
+  Globe,
+  ShieldCheck,
+  Clock,
+  TrainFront,
+  LogOut,
+  CheckCircle2,
+  AlertCircle,
+  Search,
+} from "lucide-react";
+import { useSession, signOut } from "@/lib/auth-client";
+import { useLanguage } from "@/context/LanguageContext";
+
+interface ExtendedUser {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified?: boolean;
+  image?: string | null;
+  phone?: string | null;
+  preferredLanguage?: string | null;
+  role?: string | null;
+}
+
+export function DashboardClient() {
+  const { t } = useLanguage();
+  const { data: session, refetch } = useSession();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const user = session?.user as ExtendedUser | undefined;
+  if (!user) return null;
+
+  const userInitial = user.name?.trim()?.charAt(0)?.toUpperCase() ?? "U";
+  const preferredLangLabel =
+    user.preferredLanguage === "bn"
+      ? t.auth.languageBangla
+      : t.auth.languageEnglish;
+  const roleLabel =
+    user.role === "admin" ? t.dashboard.roleAdmin : t.dashboard.roleUser;
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      if (typeof refetch === "function") {
+        await refetch();
+      }
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      {/* Header Banner */}
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-[#064E32] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-8">
+        <div className="flex items-center gap-4">
+          {user.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={user.image}
+              alt={user.name}
+              className="h-14 w-14 rounded-full border-2 border-white/25 object-cover"
+            />
+          ) : (
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-white/25 bg-[#087443] text-xl font-bold text-white">
+              {userInitial}
+            </span>
+          )}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#E9F6EF]">
+              {t.dashboard.eyebrow}
+            </p>
+            <h1 className="mt-1 text-xl font-extrabold sm:text-2xl">
+              {t.dashboard.welcomePrefix} {user.name}
+            </h1>
+            <p className="mt-1 text-sm text-emerald-100/85">
+              {t.dashboard.subtitle}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={signingOut}
+          onClick={handleSignOut}
+          className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 disabled:opacity-60 sm:self-center"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span>{t.auth.signOut}</span>
+        </button>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Profile Information Card */}
+        <section
+          aria-labelledby="profile-info-heading"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
+        >
+          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E9F6EF] text-[#087443]">
+              <User className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2
+              id="profile-info-heading"
+              className="text-lg font-bold text-slate-900"
+            >
+              {t.dashboard.profileTitle}
+            </h2>
+          </div>
+
+          <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+              <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <User className="h-3.5 w-3.5 text-[#087443]" aria-hidden="true" />
+                {t.dashboard.nameLabel}
+              </dt>
+              <dd className="mt-1.5 text-sm font-semibold text-slate-900">
+                {user.name}
+              </dd>
+            </div>
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+              <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Mail className="h-3.5 w-3.5 text-[#087443]" aria-hidden="true" />
+                {t.dashboard.emailLabel}
+              </dt>
+              <dd className="mt-1.5 break-all text-sm font-semibold text-slate-900">
+                {user.email}
+              </dd>
+            </div>
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+              <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Phone className="h-3.5 w-3.5 text-[#087443]" aria-hidden="true" />
+                {t.dashboard.phoneLabel}
+              </dt>
+              <dd className="mt-1.5 text-sm font-semibold text-slate-900">
+                {user.phone?.trim() ? user.phone : t.dashboard.notProvided}
+              </dd>
+            </div>
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+              <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Globe className="h-3.5 w-3.5 text-[#087443]" aria-hidden="true" />
+                {t.dashboard.languageLabel}
+              </dt>
+              <dd className="mt-1.5 text-sm font-semibold text-slate-900">
+                {preferredLangLabel}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* Account Details Card */}
+        <section
+          aria-labelledby="account-details-heading"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E9F6EF] text-[#087443]">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2
+              id="account-details-heading"
+              className="text-lg font-bold text-slate-900"
+            >
+              {t.dashboard.accountTitle}
+            </h2>
+          </div>
+
+          <dl className="mt-5 space-y-4">
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t.dashboard.verificationLabel}
+              </dt>
+              <dd className="mt-1.5">
+                {user.emailVerified ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F6EF] px-3 py-1 text-xs font-semibold text-[#064E32]">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.dashboard.verified}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.dashboard.unverified}
+                  </span>
+                )}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t.dashboard.roleLabel}
+              </dt>
+              <dd className="mt-1 text-sm font-semibold text-slate-900">
+                {roleLabel}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t.dashboard.accountIdLabel}
+              </dt>
+              <dd className="mt-1 break-all font-mono text-xs text-slate-600">
+                {user.id}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      {/* Modular Future Booking Section */}
+      <section
+        aria-labelledby="bookings-placeholder-heading"
+        className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-6 sm:p-8"
+      >
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E9F6EF] text-[#087443]">
+              <TrainFront className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <h2
+                id="bookings-placeholder-heading"
+                className="text-base font-bold text-slate-900 sm:text-lg"
+              >
+                {t.dashboard.bookingSectionTitle}
+              </h2>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <span>{t.dashboard.bookingSectionDesc}</span>
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/#search"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#087443] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#064E32]"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span>{t.dashboard.planTripButton}</span>
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

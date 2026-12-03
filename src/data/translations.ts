@@ -101,6 +101,92 @@ export interface TranslationContent {
     copyright: string;
     disclaimer: string;
   };
+  auth: {
+    signIn: string;
+    createAccount: string;
+    fullName: string;
+    fullNamePlaceholder: string;
+    emailAddress: string;
+    emailPlaceholder: string;
+    password: string;
+    passwordPlaceholder: string;
+    confirmPassword: string;
+    confirmPasswordPlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    preferredLanguage: string;
+    languageEnglish: string;
+    languageBangla: string;
+    rememberMe: string;
+    forgotPassword: string;
+    signOut: string;
+    myDashboard: string;
+    loginTitle: string;
+    loginSubtitle: string;
+    noAccount: string;
+    haveAccount: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    passwordHint: string;
+    showPassword: string;
+    hidePassword: string;
+    signingIn: string;
+    creatingAccount: string;
+    registerSuccessTitle: string;
+    registerSuccessVerified: string;
+    registerSuccessUnverified: string;
+    goToDashboard: string;
+    goToLogin: string;
+    forgotTitle: string;
+    forgotSubtitle: string;
+    sendResetLink: string;
+    sendingRequest: string;
+    forgotResponseTitle: string;
+    forgotResponseNotice: string;
+    backToLogin: string;
+    resetTitle: string;
+    resetSubtitle: string;
+    newPassword: string;
+    resetButton: string;
+    resettingPassword: string;
+    resetSuccess: string;
+    missingTokenError: string;
+    errors: {
+      requiredField: string;
+      invalidEmail: string;
+      weakPassword: string;
+      passwordMismatch: string;
+      invalidPhone: string;
+      invalidCredentials: string;
+      duplicateEmail: string;
+      networkError: string;
+      expiredSession: string;
+      genericError: string;
+    };
+  };
+  dashboard: {
+    eyebrow: string;
+    welcomePrefix: string;
+    subtitle: string;
+    profileTitle: string;
+    accountTitle: string;
+    nameLabel: string;
+    emailLabel: string;
+    phoneLabel: string;
+    notProvided: string;
+    languageLabel: string;
+    verificationLabel: string;
+    verified: string;
+    unverified: string;
+    roleLabel: string;
+    roleUser: string;
+    roleAdmin: string;
+    accountIdLabel: string;
+    bookingSectionTitle: string;
+    bookingSectionDesc: string;
+    planTripButton: string;
+    loadingSession: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -261,6 +347,105 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       disclaimer:
         "Schedule & route information shown for planning. Live ticketing connects via backend.",
     },
+    auth: {
+      signIn: "Sign In",
+      createAccount: "Create Account",
+      fullName: "Full Name",
+      fullNamePlaceholder: "Enter your full name",
+      emailAddress: "Email Address",
+      emailPlaceholder: "you@example.com",
+      password: "Password",
+      passwordPlaceholder: "Enter your password",
+      confirmPassword: "Confirm Password",
+      confirmPasswordPlaceholder: "Re-enter your password",
+      phoneLabel: "Phone Number (Optional)",
+      phonePlaceholder: "+880 1700-000000",
+      preferredLanguage: "Preferred Language",
+      languageEnglish: "English",
+      languageBangla: "বাংলা (Bangla)",
+      rememberMe: "Keep me signed in",
+      forgotPassword: "Forgot Password?",
+      signOut: "Sign Out",
+      myDashboard: "My Dashboard",
+      loginTitle: "Sign In to RailBook BD",
+      loginSubtitle:
+        "Access your passenger dashboard and manage your upcoming railway journeys.",
+      noAccount: "Don't have an account?",
+      haveAccount: "Already have an account?",
+      registerTitle: "Create Your Passenger Account",
+      registerSubtitle:
+        "Register once to plan routes, save preferences, and prepare for e-ticketing.",
+      passwordHint:
+        "At least 8 characters with uppercase, lowercase, and a number.",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
+      signingIn: "Signing in...",
+      creatingAccount: "Creating account...",
+      registerSuccessTitle: "Account Created Successfully",
+      registerSuccessVerified:
+        "Your passenger account is ready and email is verified.",
+      registerSuccessUnverified:
+        "Your passenger account has been created. Email verification is currently pending (unverified).",
+      goToDashboard: "Go to My Dashboard",
+      goToLogin: "Proceed to Sign In",
+      forgotTitle: "Forgot Password?",
+      forgotSubtitle:
+        "Enter your registered email address to request a password reset.",
+      sendResetLink: "Request Password Reset",
+      sendingRequest: "Submitting request...",
+      forgotResponseTitle: "Reset Request Processed",
+      forgotResponseNotice:
+        "If an account exists for this email and server SMTP delivery is configured, reset instructions will be sent. If email delivery is not configured on the server, please contact support.",
+      backToLogin: "Back to Sign In",
+      resetTitle: "Set New Password",
+      resetSubtitle: "Choose a strong new password for your RailBook BD account.",
+      newPassword: "New Password",
+      resetButton: "Reset Password",
+      resettingPassword: "Resetting password...",
+      resetSuccess:
+        "Your password has been updated. Redirecting to Sign In...",
+      missingTokenError:
+        "A valid password reset token is required. Please use the reset link provided to you.",
+      errors: {
+        requiredField: "This field is required.",
+        invalidEmail: "Please enter a valid email address.",
+        weakPassword:
+          "Password must be at least 8 characters and include uppercase, lowercase, and a number.",
+        passwordMismatch: "Passwords do not match.",
+        invalidPhone: "Please enter a valid phone number.",
+        invalidCredentials: "Invalid email or password. Please try again.",
+        duplicateEmail: "An account with this email already exists.",
+        networkError:
+          "Unable to reach the authentication server. Please check your connection and try again.",
+        expiredSession: "Your session has expired. Please sign in again.",
+        genericError: "Something went wrong. Please try again.",
+      },
+    },
+    dashboard: {
+      eyebrow: "Passenger Account",
+      welcomePrefix: "Welcome back,",
+      subtitle:
+        "Manage your passenger profile and journey preferences from your RailBook BD dashboard.",
+      profileTitle: "Profile Information",
+      accountTitle: "Account Details",
+      nameLabel: "Full Name",
+      emailLabel: "Email Address",
+      phoneLabel: "Phone Number",
+      notProvided: "Not provided",
+      languageLabel: "Preferred Language",
+      verificationLabel: "Email Status",
+      verified: "Verified",
+      unverified: "Pending Verification",
+      roleLabel: "Account Role",
+      roleUser: "Passenger",
+      roleAdmin: "Administrator",
+      accountIdLabel: "Account ID",
+      bookingSectionTitle: "Upcoming Journeys & Bookings",
+      bookingSectionDesc:
+        "Your ticket reservations and e-tickets will appear here once the booking module is connected in the next phase.",
+      planTripButton: "Search Trains",
+      loadingSession: "Verifying your session...",
+    },
   },
   bn: {
     nav: {
@@ -418,6 +603,107 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       copyright: "© ২০২৬ RailBook BD. সর্বস্বত্ব সংরক্ষিত।",
       disclaimer:
         "সময়সূচী ও রুট তথ্য পরিকল্পনার জন্য প্রদর্শিত। ব্যাকএন্ড সংযোগের পর লাইভ টিকিটিং চালু হবে।",
+    },
+    auth: {
+      signIn: "লগইন",
+      createAccount: "নতুন অ্যাকাউন্ট তৈরি করুন",
+      fullName: "পূর্ণ নাম",
+      fullNamePlaceholder: "আপনার পূর্ণ নাম লিখুন",
+      emailAddress: "ইমেইল ঠিকানা",
+      emailPlaceholder: "you@example.com",
+      password: "পাসওয়ার্ড",
+      passwordPlaceholder: "আপনার পাসওয়ার্ড লিখুন",
+      confirmPassword: "পাসওয়ার্ড নিশ্চিত করুন",
+      confirmPasswordPlaceholder: "পুনরায় পাসওয়ার্ড লিখুন",
+      phoneLabel: "মোবাইল নম্বর (ঐচ্ছিক)",
+      phonePlaceholder: "+880 1700-000000",
+      preferredLanguage: "পছন্দের ভাষা",
+      languageEnglish: "English",
+      languageBangla: "বাংলা",
+      rememberMe: "আমাকে লগইন অবস্থায় রাখুন",
+      forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?",
+      signOut: "লগআউট",
+      myDashboard: "আমার ড্যাশবোর্ড",
+      loginTitle: "RailBook BD-তে লগইন করুন",
+      loginSubtitle:
+        "আপনার যাত্রী ড্যাশবোর্ডে প্রবেশ করুন এবং রেল ভ্রমণ পরিচালনা করুন।",
+      noAccount: "এখনো অ্যাকাউন্ট নেই?",
+      haveAccount: "ইতিমধ্যেই অ্যাকাউন্ট আছে?",
+      registerTitle: "নতুন যাত্রী অ্যাকাউন্ট তৈরি করুন",
+      registerSubtitle:
+        "রুট পরিকল্পনা, পছন্দের ভাষা সংরক্ষণ ও ই-টিকিটিংয়ের জন্য নিবন্ধন করুন।",
+      passwordHint:
+        "কমপক্ষে ৮ অক্ষর, একটি বড় হাতের অক্ষর, একটি ছোট হাতের অক্ষর এবং একটি সংখ্যা থাকতে হবে।",
+      showPassword: "পাসওয়ার্ড দেখুন",
+      hidePassword: "পাসওয়ার্ড লুকান",
+      signingIn: "লগইন হচ্ছে...",
+      creatingAccount: "অ্যাকাউন্ট তৈরি হচ্ছে...",
+      registerSuccessTitle: "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে",
+      registerSuccessVerified:
+        "আপনার যাত্রী অ্যাকাউন্ট প্রস্তুত এবং ইমেইল যাচাইকৃত।",
+      registerSuccessUnverified:
+        "আপনার যাত্রী অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাইকরণ এখনো সম্পন্ন হয়নি (অযাচাইকৃত)।",
+      goToDashboard: "আমার ড্যাশবোর্ডে যান",
+      goToLogin: "লগইন পেজে যান",
+      forgotTitle: "পাসওয়ার্ড ভুলে গেছেন?",
+      forgotSubtitle:
+        "পাসওয়ার্ড রিসেট অনুরোধ পাঠাতে আপনার নিবন্ধিত ইমেইল লিখুন।",
+      sendResetLink: "পাসওয়ার্ড রিসেট অনুরোধ পাঠান",
+      sendingRequest: "অনুরোধ পাঠানো হচ্ছে...",
+      forgotResponseTitle: "অনুরোধ প্রক্রিয়াকরণ সম্পন্ন",
+      forgotResponseNotice:
+        "এই ইমেইলে অ্যাকাউন্ট থাকলে এবং সার্ভারে SMTP ইমেইল সেবা সক্রিয় থাকলে রিসেট নির্দেশনা পাঠানো হবে। ইমেইল সেবা কনফিগার করা না থাকলে অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।",
+      backToLogin: "লগইন পেজে ফিরে যান",
+      resetTitle: "নতুন পাসওয়ার্ড সেট করুন",
+      resetSubtitle:
+        "আপনার RailBook BD অ্যাকাউন্টের জন্য একটি শক্তিশালী নতুন পাসওয়ার্ড দিন।",
+      newPassword: "নতুন পাসওয়ার্ড",
+      resetButton: "পাসওয়ার্ড পরিবর্তন করুন",
+      resettingPassword: "পাসওয়ার্ড পরিবর্তন হচ্ছে...",
+      resetSuccess:
+        "আপনার পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে। লগইন পেজে নেওয়া হচ্ছে...",
+      missingTokenError:
+        "বৈধ পাসওয়ার্ড রিসেট টোকেন পাওয়া যায়নি। অনুগ্রহ করে প্রদত্ত রিসেট লিংক ব্যবহার করুন।",
+      errors: {
+        requiredField: "এই ঘরটি পূরণ করা আবশ্যক।",
+        invalidEmail: "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।",
+        weakPassword:
+          "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে এবং বড় হাতের অক্ষর, ছোট হাতের অক্ষর ও সংখ্যা থাকতে হবে।",
+        passwordMismatch: "পাসওয়ার্ড দুটি মিলছে না।",
+        invalidPhone: "অনুগ্রহ করে একটি সঠিক ফোন নম্বর দিন।",
+        invalidCredentials: "ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।",
+        duplicateEmail: "এই ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।",
+        networkError:
+          "অথেনটিকেশন সার্ভারের সাথে সংযোগ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+        expiredSession:
+          "আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার লগইন করুন।",
+        genericError: "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      },
+    },
+    dashboard: {
+      eyebrow: "যাত্রী অ্যাকাউন্ট",
+      welcomePrefix: "স্বাগতম,",
+      subtitle:
+        "আপনার RailBook BD ড্যাশবোর্ড থেকে প্রোফাইল ও ভ্রমণের তথ্য পরিচালনা করুন।",
+      profileTitle: "প্রোফাইল তথ্য",
+      accountTitle: "অ্যাকাউন্টের বিবরণ",
+      nameLabel: "পূর্ণ নাম",
+      emailLabel: "ইমেইল ঠিকানা",
+      phoneLabel: "মোবাইল নম্বর",
+      notProvided: "দেওয়া হয়নি",
+      languageLabel: "পছন্দের ভাষা",
+      verificationLabel: "ইমেইল অবস্থা",
+      verified: "যাচাইকৃত",
+      unverified: "যাচাই অপেক্ষমাণ",
+      roleLabel: "অ্যাকাউন্ট ধরন",
+      roleUser: "যাত্রী",
+      roleAdmin: "অ্যাডমিনিস্ট্রেটর",
+      accountIdLabel: "অ্যাকাউন্ট আইডি",
+      bookingSectionTitle: "আসন্ন যাত্রা ও বুকিং",
+      bookingSectionDesc:
+        "পরবর্তী ধাপে বুকিং সিস্টেম যুক্ত হলে আপনার টিকিট ও ই-টিকিট এখানে প্রদর্শিত হবে।",
+      planTripButton: "ট্রেন খুঁজুন",
+      loadingSession: "আপনার সেশন যাচাই করা হচ্ছে...",
     },
   },
 };
