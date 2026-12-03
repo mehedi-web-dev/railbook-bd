@@ -26,6 +26,18 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     } else if (err.name === 'SyntaxError' && 'body' in err) {
       statusCode = 400;
       message = 'Invalid JSON payload';
+    } else if (err.name === 'CastError') {
+      statusCode = 400;
+      message = 'Invalid identifier format';
+    } else if (err.name === 'ValidationError') {
+      statusCode = 400;
+      message = 'Database validation error';
+    } else if (
+      'code' in err &&
+      (err as { code?: number }).code === 11000
+    ) {
+      statusCode = 409;
+      message = 'Duplicate record already exists';
     } else if (env.NODE_ENV !== 'production') {
       message = err.message || message;
     }

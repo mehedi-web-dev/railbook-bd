@@ -9,7 +9,13 @@ import { env } from './config/env.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { notFoundHandler } from './middlewares/notFound.middleware.js';
 import authAccessRouter from './modules/auth/auth.route.js';
+import coachRouter from './modules/coaches/coach.route.js';
 import healthRouter from './modules/health/health.route.js';
+import routeRouter from './modules/routes/route.route.js';
+import scheduleRouter from './modules/schedules/schedule.route.js';
+import seatRouter from './modules/seats/seat.route.js';
+import stationRouter from './modules/stations/station.route.js';
+import trainRouter from './modules/trains/train.route.js';
 
 const app = express();
 
@@ -30,6 +36,12 @@ app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 // API v1 routes
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', authAccessRouter);
+app.use('/api/v1/stations', stationRouter);
+app.use('/api/v1/trains', trainRouter);
+app.use('/api/v1/routes', routeRouter);
+app.use('/api/v1/schedules', scheduleRouter);
+app.use('/api/v1/coaches', coachRouter);
+app.use('/api/v1/seats', seatRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
