@@ -187,6 +187,49 @@ export interface TranslationContent {
     planTripButton: string;
     loadingSession: string;
   };
+  searchPage: {
+    loadingStations: string;
+    noStationsFound: string;
+    stationsLoadError: string;
+    selectBothStationsError: string;
+    pastDateError: string;
+    invalidPassengerError: string;
+    resultsTitle: string;
+    modifySearch: string;
+    hideModifySearch: string;
+    filtersTitle: string;
+    trainTypeLabel: string;
+    coachClassLabel: string;
+    allTypes: string;
+    allClasses: string;
+    sortByLabel: string;
+    earliestDeparture: string;
+    earliestArrival: string;
+    shortestDuration: string;
+    loadingResults: string;
+    noTrainsFound: string;
+    noTrainsFoundDesc: string;
+    retryButton: string;
+    demoDataBadge: string;
+    demoNoticeBanner: string;
+    verifiedSchedule: string;
+    unverifiedSchedule: string;
+    overnightBadge: string;
+    fareLabel: string;
+    fareUnavailable: string;
+    seatAvailabilityNotice: string;
+    viewCoaches: string;
+    hideCoaches: string;
+    loadingCoaches: string;
+    noCoachesFound: string;
+    totalSeatsLabel: string;
+    staticInventoryNote: string;
+    operatingDaysLabel: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: string;
+    backToHome: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -446,6 +489,54 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       planTripButton: "Search Trains",
       loadingSession: "Verifying your session...",
     },
+    searchPage: {
+      loadingStations: "Loading stations...",
+      noStationsFound: "No matching active stations found.",
+      stationsLoadError:
+        "Unable to load stations from the server. Please try again.",
+      selectBothStationsError:
+        "Please select both departure and destination stations.",
+      pastDateError: "Journey date cannot be in the past.",
+      invalidPassengerError: "Passengers must be between 1 and 4.",
+      resultsTitle: "Train Search Results",
+      modifySearch: "Modify Search",
+      hideModifySearch: "Hide Search",
+      filtersTitle: "Filter & Sort",
+      trainTypeLabel: "Train Type",
+      coachClassLabel: "Coach Class",
+      allTypes: "All Types",
+      allClasses: "All Classes",
+      sortByLabel: "Sort By",
+      earliestDeparture: "Earliest Departure",
+      earliestArrival: "Earliest Arrival",
+      shortestDuration: "Shortest Duration",
+      loadingResults: "Searching available train schedules...",
+      noTrainsFound: "No Matching Schedules Found",
+      noTrainsFoundDesc:
+        "No active trains match this route, operating day, or filter combination. Try another date or clear filters.",
+      retryButton: "Retry",
+      demoDataBadge: "Demo Data",
+      demoNoticeBanner:
+        "Schedules shown below are marked as demo reference data until verified against official Bangladesh Railway timetables.",
+      verifiedSchedule: "Verified Schedule",
+      unverifiedSchedule: "Unverified Schedule",
+      overnightBadge: "Overnight",
+      fareLabel: "Fare",
+      fareUnavailable: "Fare information unavailable",
+      seatAvailabilityNotice: "Seat availability will be confirmed during booking.",
+      viewCoaches: "View Coaches & Seat Inventory",
+      hideCoaches: "Hide Coaches",
+      loadingCoaches: "Loading coach and seat inventory...",
+      noCoachesFound: "No coach inventory configured for this train yet.",
+      totalSeatsLabel: "Total Inventory Seats",
+      staticInventoryNote:
+        "Static coach & seat inventory only. Live seat availability and booking will be enabled in the next phase.",
+      operatingDaysLabel: "Runs on",
+      previousPage: "Previous",
+      nextPage: "Next",
+      pageLabel: "Page",
+      backToHome: "Back to Home",
+    },
   },
   bn: {
     nav: {
@@ -704,6 +795,54 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         "পরবর্তী ধাপে বুকিং সিস্টেম যুক্ত হলে আপনার টিকিট ও ই-টিকিট এখানে প্রদর্শিত হবে।",
       planTripButton: "ট্রেন খুঁজুন",
       loadingSession: "আপনার সেশন যাচাই করা হচ্ছে...",
+    },
+    searchPage: {
+      loadingStations: "স্টেশন লোড হচ্ছে...",
+      noStationsFound: "কোনো সক্রিয় স্টেশন পাওয়া যায়নি।",
+      stationsLoadError:
+        "সার্ভার থেকে স্টেশন তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।",
+      selectBothStationsError:
+        "অনুগ্রহ করে যাত্রা শুরু ও গন্তব্য স্টেশন নির্বাচন করুন।",
+      pastDateError: "যাত্রার তারিখ অতীতের হতে পারবে না।",
+      invalidPassengerError: "যাত্রী সংখ্যা ১ থেকে ৪-এর মধ্যে হতে হবে।",
+      resultsTitle: "ট্রেন অনুসন্ধানের ফলাফল",
+      modifySearch: "অনুসন্ধান পরিবর্তন",
+      hideModifySearch: "ফর্ম লুকান",
+      filtersTitle: "ফিল্টার ও সাজানো",
+      trainTypeLabel: "ট্রেনের ধরন",
+      coachClassLabel: "কোচ শ্রেণি",
+      allTypes: "সব ধরন",
+      allClasses: "সব শ্রেণি",
+      sortByLabel: "সাজানোর ক্রম",
+      earliestDeparture: "আগে ছাড়ার সময়",
+      earliestArrival: "আগে পৌঁছানোর সময়",
+      shortestDuration: "সবচেয়ে কম সময়",
+      loadingResults: "নির্ধারিত ট্রেনের সময়সূচী খোঁজা হচ্ছে...",
+      noTrainsFound: "কোনো মিল থাকা সময়সূচী পাওয়া যায়নি",
+      noTrainsFoundDesc:
+        "নির্বাচিত রুট, যাত্রার দিন বা ফিল্টারের জন্য কোনো সক্রিয় ট্রেন পাওয়া যায়নি। অন্য তারিখ বা ফিল্টার পরিবর্তন করে চেষ্টা করুন।",
+      retryButton: "আবার চেষ্টা করুন",
+      demoDataBadge: "ডেমো ডেটা",
+      demoNoticeBanner:
+        "নিচে প্রদর্শিত সময়সূচীগুলো ডেমো রেফারেন্স ডেটা হিসেবে চিহ্নিত—অফিশিয়াল বাংলাদেশ রেলওয়ে সময়সূচীর সাথে যাচাই না হওয়া পর্যন্ত এগুলো চূড়ান্ত নয়।",
+      verifiedSchedule: "যাচাইকৃত সময়সূচী",
+      unverifiedSchedule: "অযাচাইকৃত সময়সূচী",
+      overnightBadge: "রাতব্যাপী যাত্রা",
+      fareLabel: "ভাড়া",
+      fareUnavailable: "ভাড়ার তথ্য পাওয়া যায়নি",
+      seatAvailabilityNotice: "বুকিংয়ের সময় আসনের প্রাপ্যতা নিশ্চিত করা হবে।",
+      viewCoaches: "কোচ ও আসন তালিকা দেখুন",
+      hideCoaches: "কোচ লুকান",
+      loadingCoaches: "কোচ ও আসন তালিকা লোড হচ্ছে...",
+      noCoachesFound: "এই ট্রেনের জন্য এখনো কোচ তালিকা যুক্ত করা হয়নি।",
+      totalSeatsLabel: "মোট নিবন্ধিত আসন",
+      staticInventoryNote:
+        "এটি শুধুমাত্র কোচ ও আসনের স্ট্যাটিক তালিকা। লাইভ আসন প্রাপ্যতা ও বুকিং পরবর্তী ধাপে যুক্ত হবে।",
+      operatingDaysLabel: "চলাচলের দিন",
+      previousPage: "পূর্ববর্তী",
+      nextPage: "পরবর্তী",
+      pageLabel: "পৃষ্ঠা",
+      backToHome: "হোমপেজে ফিরে যান",
     },
   },
 };

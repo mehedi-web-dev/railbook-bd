@@ -3,24 +3,12 @@
 import React from "react";
 import { TrainFront, ShieldCheck, Clock, Ticket } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { TrainSearchForm } from "@/components/TrainSearchForm";
+import {
+  TrainSearchForm,
+  type TrainSearchFormProps,
+} from "@/components/TrainSearchForm";
 
-interface HeroSectionProps {
-  fromCode: string;
-  toCode: string;
-  date: string;
-  passengers: number;
-  onFromChange: (code: string) => void;
-  onToChange: (code: string) => void;
-  onDateChange: (date: string) => void;
-  onPassengersChange: (count: number) => void;
-  onSwap: () => void;
-  onSearch: () => void;
-  searchSubmitted: boolean;
-  onClearSearch: () => void;
-}
-
-export function HeroSection(props: HeroSectionProps) {
+export function HeroSection(props: TrainSearchFormProps) {
   const { t } = useLanguage();
 
   return (

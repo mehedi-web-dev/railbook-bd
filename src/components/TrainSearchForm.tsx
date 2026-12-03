@@ -2,35 +2,39 @@
 
 import React, { useState } from "react";
 import {
-  MapPin,
   ArrowLeftRight,
   Calendar,
   Users,
   Search,
   AlertCircle,
-  CheckCircle2,
 } from "lucide-react";
-import { STATIONS } from "@/data/stations";
+import { StationAutocomplete } from "@/components/StationAutocomplete";
 import { useLanguage } from "@/context/LanguageContext";
+import { getTodayDhakaDate } from "@/lib/date";
+import type { BackendStation } from "@/lib/railway-api";
 
-interface TrainSearchFormProps {
-  fromCode: string;
-  toCode: string;
+export interface TrainSearchFormProps {
+  stations: BackendStation[];
+  stationsLoading?: boolean;
+  stationsError?: string | null;
+  fromId: string;
+  toId: string;
   date: string;
   passengers: number;
-  onFromChange: (code: string) => void;
-  onToChange: (code: string) => void;
+  onFromChange: (stationId: string) => void;
+  onToChange: (stationId: string) => void;
   onDateChange: (date: string) => void;
   onPassengersChange: (count: number) => void;
   onSwap: () => void;
   onSearch: () => void;
-  searchSubmitted: boolean;
-  onClearSearch: () => void;
 }
 
 export function TrainSearchForm({
-  fromCode,
-  toCode,
+  stations,
+  stationsLoading = false,
+  stationsError = null,
+  fromId,
+  toId,
   date,
   passengers,
   onFromChange,
@@ -39,14 +43,12 @@ export function TrainSearchForm({
   onPassengersChange,
   onSwap,
   onSearch,
-  searchSubmitted,
-  onClearSearch,
 }: TrainSearchFormProps) {
   const { lang, t } = useLanguage();
   const [swapping, setSwapping] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayDhaka = getTodayDhakaDate();
 
   const handleSwapClick = () => {
     setSwapping(true);
@@ -57,24 +59,30 @@ export function TrainSearchForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (fromCode === toCode) {
+
+    if (!fromId || !toId) {
+      setError(t.searchPage.selectBothStationsError);
+      return;
+    }
+
+    if (fromId === toId) {
       setError(t.search.sameStationError);
       return;
     }
+
+    if (!date || date < todayDhaka) {
+      setError(t.searchPage.pastDateError);
+      return;
+    }
+
+    if (passengers < 1 || passengers > 4) {
+      setError(t.searchPage.invalidPassengerError);
+      return;
+    }
+
     setError(null);
     onSearch();
   };
-
-  const formatStationOption = (code: string) => {
-    const station = STATIONS.find((s) => s.code === code);
-    if (!station) return code;
-    return lang === "en"
-      ? `${station.name.en} (${station.name.bn})`
-      : `${station.name.bn} (${station.name.en})`;
-  };
-
-  const fromStation = STATIONS.find((s) => s.code === fromCode);
-  const toStation = STATIONS.find((s) => s.code === toCode);
 
   return (
     <div
@@ -94,33 +102,19 @@ export function TrainSearchForm({
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end">
           {/* From Station */}
           <div className="lg:col-span-3">
-            <label
-              htmlFor="from-station"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
-            >
-              {t.search.fromLabel}
-            </label>
-            <div className="relative">
-              <MapPin
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#087443]"
-                aria-hidden="true"
-              />
-              <select
-                id="from-station"
-                value={fromCode}
-                onChange={(e) => {
-                  setError(null);
-                  onFromChange(e.target.value);
-                }}
-                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-8 text-sm font-medium text-slate-900 transition-colors focus:border-[#087443] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087443]/15"
-              >
-                {STATIONS.map((station) => (
-                  <option key={station.code} value={station.code}>
-                    {formatStationOption(station.code)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <StationAutocomplete
+              id="from-station"
+              label={t.search.fromLabel}
+              placeholder={t.search.fromPlaceholder}
+              stations={stations}
+              selectedId={fromId}
+              loading={stationsLoading}
+              iconColorClass="text-[#087443]"
+              onSelect={(id) => {
+                setError(null);
+                onFromChange(id);
+              }}
+            />
           </div>
 
           {/* Swap Button */}
@@ -142,33 +136,19 @@ export function TrainSearchForm({
 
           {/* To Station */}
           <div className="lg:col-span-3">
-            <label
-              htmlFor="to-station"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
-            >
-              {t.search.toLabel}
-            </label>
-            <div className="relative">
-              <MapPin
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#064E32]"
-                aria-hidden="true"
-              />
-              <select
-                id="to-station"
-                value={toCode}
-                onChange={(e) => {
-                  setError(null);
-                  onToChange(e.target.value);
-                }}
-                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-8 text-sm font-medium text-slate-900 transition-colors focus:border-[#087443] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087443]/15"
-              >
-                {STATIONS.map((station) => (
-                  <option key={station.code} value={station.code}>
-                    {formatStationOption(station.code)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <StationAutocomplete
+              id="to-station"
+              label={t.search.toLabel}
+              placeholder={t.search.toPlaceholder}
+              stations={stations}
+              selectedId={toId}
+              loading={stationsLoading}
+              iconColorClass="text-[#064E32]"
+              onSelect={(id) => {
+                setError(null);
+                onToChange(id);
+              }}
+            />
           </div>
 
           {/* Journey Date */}
@@ -187,9 +167,12 @@ export function TrainSearchForm({
               <input
                 id="journey-date"
                 type="date"
-                min={todayStr}
+                min={todayDhaka}
                 value={date}
-                onChange={(e) => onDateChange(e.target.value)}
+                onChange={(e) => {
+                  setError(null);
+                  onDateChange(e.target.value);
+                }}
                 required
                 className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm font-medium text-slate-900 transition-colors focus:border-[#087443] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087443]/15"
               />
@@ -239,42 +222,14 @@ export function TrainSearchForm({
           </div>
         </div>
 
-        {/* Validation Error */}
-        {error && (
+        {/* Validation / Station Load Error */}
+        {(error || stationsError) && (
           <div
             role="alert"
             className="mt-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Search Prepared Banner (no fake live availability) */}
-        {searchSubmitted && !error && fromStation && toStation && (
-          <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-[#087443]/20 bg-[#E9F6EF] p-3.5 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-2.5">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#087443]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-sm font-semibold text-[#064E32]">
-                  {t.search.summaryTitle}: {fromStation.name[lang]} →{" "}
-                  {toStation.name[lang]} ({date})
-                </p>
-                <p className="mt-0.5 text-xs text-slate-700">
-                  {t.search.summaryBody}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onClearSearch}
-              className="shrink-0 self-start rounded-lg border border-[#087443]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#064E32] transition-colors hover:bg-slate-50 sm:self-center"
-            >
-              {t.search.clearSearch}
-            </button>
+            <span>{error || stationsError}</span>
           </div>
         )}
       </form>
