@@ -8,6 +8,7 @@ import { corsOptions } from './config/cors.js';
 import { env } from './config/env.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { notFoundHandler } from './middlewares/notFound.middleware.js';
+import adminRouter from './modules/admin/admin.route.js';
 import authAccessRouter from './modules/auth/auth.route.js';
 import bookingRouter from './modules/bookings/booking.route.js';
 import coachRouter from './modules/coaches/coach.route.js';
@@ -48,6 +49,7 @@ app.use('/api/v1/coaches', coachRouter);
 app.use('/api/v1/seats', seatRouter);
 app.use('/api/v1/bookings', bookingRouter);
 app.use('/api/v1/payments', paymentRouter);
+app.use('/api/v1/admin', adminRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

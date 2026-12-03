@@ -294,6 +294,44 @@ export interface TranslationContent {
     loadingTransactions: string;
     refreshStatus: string;
   };
+  admin: {
+    portalTitle: string;
+    forbiddenTitle: string;
+    forbiddenDesc: string;
+    backToDashboard: string;
+    nav: {
+      overview: string;
+      stations: string;
+      trains: string;
+      routes: string;
+      schedules: string;
+      coaches: string;
+      seats: string;
+      bookings: string;
+      payments: string;
+      reconciliation: string;
+      users: string;
+      reports: string;
+      auditLogs: string;
+    };
+    common: {
+      addNew: string;
+      edit: string;
+      save: string;
+      cancel: string;
+      delete: string;
+      active: string;
+      inactive: string;
+      activate: string;
+      deactivate: string;
+      searchPlaceholder: string;
+      loading: string;
+      noRecords: string;
+      actions: string;
+      status: string;
+      confirm: string;
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -672,6 +710,45 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       loadingTransactions: "Loading payment history...",
       refreshStatus: "Refresh Status",
     },
+    admin: {
+      portalTitle: "Admin Portal",
+      forbiddenTitle: "403 — Admin Access Required",
+      forbiddenDesc:
+        "You do not have administrator permissions to view this area.",
+      backToDashboard: "Return to User Dashboard",
+      nav: {
+        overview: "Overview",
+        stations: "Stations",
+        trains: "Trains",
+        routes: "Routes",
+        schedules: "Schedules",
+        coaches: "Coaches",
+        seats: "Seats",
+        bookings: "Bookings",
+        payments: "Payments",
+        reconciliation: "Reconciliation",
+        users: "Users",
+        reports: "Reports",
+        auditLogs: "Audit Logs",
+      },
+      common: {
+        addNew: "Add New",
+        edit: "Edit",
+        save: "Save",
+        cancel: "Cancel",
+        delete: "Delete",
+        active: "Active",
+        inactive: "Inactive",
+        activate: "Activate",
+        deactivate: "Deactivate",
+        searchPlaceholder: "Search...",
+        loading: "Loading data...",
+        noRecords: "No records found.",
+        actions: "Actions",
+        status: "Status",
+        confirm: "Confirm",
+      },
+    },
   },
   bn: {
     nav: {
@@ -1049,6 +1126,44 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       noTransactions: "এখনো কোনো পেমেন্ট লেনদেন নেই।",
       loadingTransactions: "পেমেন্ট ইতিহাস লোড হচ্ছে...",
       refreshStatus: "অবস্থা রিফ্রেশ করুন",
+    },
+    admin: {
+      portalTitle: "অ্যাডমিন পোর্টাল",
+      forbiddenTitle: "৪০৩ — অ্যাডমিন অনুমতি প্রয়োজন",
+      forbiddenDesc: "এই পেজ দেখার জন্য আপনার অ্যাডমিনিস্ট্রেটর অনুমতি নেই।",
+      backToDashboard: "ইউজার ড্যাশবোর্ডে ফিরুন",
+      nav: {
+        overview: "ওভারভিউ",
+        stations: "স্টেশন",
+        trains: "ট্রেন",
+        routes: "রুট",
+        schedules: "সময়সূচী",
+        coaches: "কোচ",
+        seats: "আসন",
+        bookings: "বুকিং",
+        payments: "পেমেন্ট",
+        reconciliation: "সমন্বয়",
+        users: "ব্যবহারকারী",
+        reports: "রিপোর্ট",
+        auditLogs: "অডিট লগ",
+      },
+      common: {
+        addNew: "নতুন যোগ করুন",
+        edit: "সম্পাদনা",
+        save: "সংরক্ষণ",
+        cancel: "বাতিল",
+        delete: "মুছুন",
+        active: "সক্রিয়",
+        inactive: "নিষ্ক্রিয়",
+        activate: "সক্রিয় করুন",
+        deactivate: "নিষ্ক্রিয় করুন",
+        searchPlaceholder: "অনুসন্ধান করুন...",
+        loading: "তথ্য লোড হচ্ছে...",
+        noRecords: "কোনো তথ্য পাওয়া যায়নি।",
+        actions: "কার্যক্রম",
+        status: "অবস্থা",
+        confirm: "নিশ্চিত করুন",
+      },
     },
   },
 };

@@ -45,6 +45,14 @@ export interface IPaymentTransaction {
   failedAt: Date | null;
   failureReason: string | null;
   idempotencyKey?: string;
+  reconciliationDecision?:
+    | 'PENDING'
+    | 'MANUAL_REFUND_INITIATED'
+    | 'MANUAL_REFUND_COMPLETED'
+    | 'RESOLVED_NO_REFUND';
+  reconciliationNote?: string | null;
+  reconciledBy?: string | null;
+  reconciledAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -148,6 +156,28 @@ const paymentTransactionSchema = new Schema<PaymentTransactionDocument>(
       type: String,
       required: false,
       trim: true,
+    },
+    reconciliationDecision: {
+      type: String,
+      enum: [
+        'PENDING',
+        'MANUAL_REFUND_INITIATED',
+        'MANUAL_REFUND_COMPLETED',
+        'RESOLVED_NO_REFUND',
+      ],
+      default: 'PENDING',
+    },
+    reconciliationNote: {
+      type: String,
+      default: null,
+    },
+    reconciledBy: {
+      type: String,
+      default: null,
+    },
+    reconciledAt: {
+      type: Date,
+      default: null,
     },
   },
   {

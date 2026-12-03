@@ -2,6 +2,7 @@ import type { SeatPosition, SeatType } from '../../constants/railway.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { buildPaginationMeta, parsePagination } from '../../utils/pagination.js';
 import { CoachModel } from '../coaches/coach.model.js';
+import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
 import { SeatModel } from './seat.model.js';
 
 const ALLOWED_SORT_FIELDS = ['seatNumber', 'seatType', 'seatPosition', 'createdAt'] as const;
@@ -136,6 +137,21 @@ export const seatService = {
       throw new ApiError(404, 'Seat not found');
     }
 
+    const activeReservation = await SeatReservationModel.exists({
+      seat: id,
+      $or: [
+        { status: 'BOOKED' },
+        { status: 'HELD', expiresAt: { $gt: new Date() } },
+      ],
+    });
+
+    if (activeReservation) {
+      throw new ApiError(
+        409,
+        'Cannot modify or deactivate a seat that is currently held or booked'
+      );
+    }
+
     if (input.seatNumber) {
       const normalized = input.seatNumber.trim().toUpperCase();
       const duplicate = await SeatModel.findOne({
@@ -162,6 +178,21 @@ export const seatService = {
   },
 
   async remove(id: string) {
+    const activeReservation = await SeatReservationModel.exists({
+      seat: id,
+      $or: [
+        { status: 'BOOKED' },
+        { status: 'HELD', expiresAt: { $gt: new Date() } },
+      ],
+    });
+
+    if (activeReservation) {
+      throw new ApiError(
+        409,
+        'Cannot delete a seat that is currently held or booked'
+      );
+    }
+
     const deleted = await SeatModel.findByIdAndDelete(id).lean();
     if (!deleted) {
       throw new ApiError(404, 'Seat not found');

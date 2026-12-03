@@ -4,6 +4,8 @@ import {
   escapeRegex,
   parsePagination,
 } from '../../utils/pagination.js';
+import { RouteModel } from '../routes/route.model.js';
+import { ScheduleModel } from '../schedules/schedule.model.js';
 import { StationModel, type IStation } from './station.model.js';
 
 const ALLOWED_SORT_FIELDS = ['name', 'code', 'division', 'createdAt'] as const;
@@ -140,6 +142,26 @@ export const stationService = {
   },
 
   async remove(id: string) {
+    const [routeRef, scheduleRef] = await Promise.all([
+      RouteModel.exists({
+        $or: [
+          { originStation: id },
+          { destinationStation: id },
+          { 'intermediateStations.station': id },
+        ],
+      }),
+      ScheduleModel.exists({
+        $or: [{ departureStation: id }, { arrivalStation: id }],
+      }),
+    ]);
+
+    if (routeRef || scheduleRef) {
+      throw new ApiError(
+        409,
+        'Cannot delete station because it is referenced by existing routes or schedules'
+      );
+    }
+
     const deleted = await StationModel.findByIdAndDelete(id).lean();
     if (!deleted) {
       throw new ApiError(404, 'Station not found');
