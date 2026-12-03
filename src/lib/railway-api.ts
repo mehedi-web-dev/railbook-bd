@@ -332,3 +332,74 @@ export async function cancelBookingApi(
     { method: "POST" }
   );
 }
+
+export interface InitiatePaymentResponse {
+  transactionId: string;
+  bookingReference: string;
+  checkoutUrl?: string;
+  amount: number;
+  currency: "BDT";
+  paymentStatus: string;
+}
+
+export interface PaymentTransactionItem {
+  _id: string;
+  transactionId: string;
+  booking: {
+    _id: string;
+    bookingReference: string;
+    bookingStatus: string;
+    paymentStatus?: string;
+    reconciliationStatus?: string;
+    journeyDate: string;
+  } | null;
+  gateway: "SSLCOMMERZ";
+  amount: number;
+  currency: "BDT";
+  paymentMethod: string | null;
+  paymentStatus:
+    | "INITIATED"
+    | "PENDING"
+    | "PAID"
+    | "FAILED"
+    | "CANCELLED"
+    | "REFUND_REQUIRED";
+  validationStatus: "UNVALIDATED" | "VALIDATED" | "VALIDATION_FAILED";
+  latePayment: boolean;
+  initiatedAt: string;
+  completedAt: string | null;
+  failedAt: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+}
+
+export async function initiatePaymentApi(
+  bookingId: string,
+  idempotencyKey?: string
+): Promise<InitiatePaymentResponse> {
+  return fetchApi<InitiatePaymentResponse>("/api/v1/payments/initiate", {
+    method: "POST",
+    body: JSON.stringify({
+      bookingId,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+    }),
+  });
+}
+
+export async function fetchMyPaymentsApi(): Promise<{
+  items: PaymentTransactionItem[];
+  pagination: PaginationMeta;
+}> {
+  return fetchApi<{
+    items: PaymentTransactionItem[];
+    pagination: PaginationMeta;
+  }>("/api/v1/payments/my?limit=20");
+}
+
+export async function fetchPaymentStatusApi(
+  transactionId: string
+): Promise<PaymentTransactionItem> {
+  return fetchApi<PaymentTransactionItem>(
+    `/api/v1/payments/status/${encodeURIComponent(transactionId)}`
+  );
+}

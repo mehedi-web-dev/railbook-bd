@@ -17,13 +17,17 @@ import {
   Search,
   Loader2,
   XCircle,
+  CreditCard,
 } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   cancelBookingApi,
   fetchMyBookingsApi,
+  fetchMyPaymentsApi,
+  initiatePaymentApi,
   type BackendBooking,
+  type PaymentTransactionItem,
 } from "@/lib/railway-api";
 
 interface ExtendedUser {
@@ -45,6 +49,10 @@ export function DashboardClient() {
   const [bookings, setBookings] = useState<BackendBooking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [payments, setPayments] = useState<PaymentTransactionItem[]>([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(true);
 
   const user = session?.user as ExtendedUser | undefined;
 
@@ -61,12 +69,42 @@ export function DashboardClient() {
       .finally(() => {
         if (active) setBookingsLoading(false);
       });
+
+    fetchMyPaymentsApi()
+      .then((res) => {
+        if (active) setPayments(res.items);
+      })
+      .catch(() => {
+        // Keep empty list gracefully
+      })
+      .finally(() => {
+        if (active) setPaymentsLoading(false);
+      });
+
     return () => {
       active = false;
     };
   }, [user]);
 
   if (!user) return null;
+
+  const handlePayBooking = async (bookingId: string) => {
+    if (payingId) return;
+    setPaymentError(null);
+    setPayingId(bookingId);
+    try {
+      const res = await initiatePaymentApi(bookingId);
+      if (res.checkoutUrl && typeof window !== "undefined") {
+        window.location.assign(res.checkoutUrl);
+      }
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error ? err.message : t.auth.errors.genericError
+      );
+    } finally {
+      setPayingId(null);
+    }
+  };
 
   const handleCancelBooking = async (bookingId: string) => {
     setCancellingId(bookingId);
@@ -348,22 +386,142 @@ export function DashboardClient() {
                 </div>
 
                 {b.bookingStatus === "PENDING_PAYMENT" && (
-                  <button
-                    type="button"
-                    disabled={cancellingId === b._id}
-                    onClick={() => void handleCancelBooking(b._id)}
-                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 sm:self-center"
-                  >
-                    <XCircle className="h-3.5 w-3.5" />
-                    <span>
-                      {cancellingId === b._id
-                        ? t.booking.cancelling
-                        : t.booking.cancelHold}
-                    </span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button
+                      type="button"
+                      disabled={payingId === b._id}
+                      onClick={() => void handlePayBooking(b._id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#087443] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#064E32] disabled:opacity-60"
+                    >
+                      <CreditCard className="h-3.5 w-3.5" />
+                      <span>
+                        {payingId === b._id
+                          ? t.payment.initiatingPayment
+                          : t.payment.proceedToPayment}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancellingId === b._id}
+                      onClick={() => void handleCancelBooking(b._id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      <span>
+                        {cancellingId === b._id
+                          ? t.booking.cancelling
+                          : t.booking.cancelHold}
+                      </span>
+                    </button>
+                  </div>
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {paymentError && (
+          <div
+            role="alert"
+            className="mt-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{paymentError}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Payment History Section */}
+      <section
+        aria-labelledby="payment-history-heading"
+        className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
+      >
+        <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F6EF] text-[#087443]">
+            <CreditCard className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2
+              id="payment-history-heading"
+              className="text-base font-bold text-slate-900 sm:text-lg"
+            >
+              {t.payment.historyTitle}
+            </h2>
+            <p className="text-xs text-slate-600">
+              {t.payment.historySubtitle}
+            </p>
+          </div>
+        </div>
+
+        {paymentsLoading ? (
+          <div className="mt-5 flex items-center gap-2 text-sm text-slate-500">
+            <Loader2 className="h-4 w-4 animate-spin text-[#087443]" />
+            <span>{t.payment.loadingTransactions}</span>
+          </div>
+        ) : payments.length === 0 ? (
+          <p className="mt-5 text-sm text-slate-500">
+            {t.payment.noTransactions}
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {t.payment.transactionId}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {t.booking.bookingReference}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {t.payment.amountLabel}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {t.payment.methodLabel}
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    {t.booking.statusLabel}
+                  </th>
+                  <th className="py-2.5 font-semibold">
+                    {t.payment.dateLabel}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {payments.map((tx) => (
+                  <tr key={tx._id}>
+                    <td className="py-3 pr-4 font-mono font-semibold text-slate-900">
+                      {tx.transactionId}
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-slate-700">
+                      {tx.booking?.bookingReference ?? "—"}
+                    </td>
+                    <td className="py-3 pr-4 font-semibold text-slate-900">
+                      ৳{tx.amount} {tx.currency}
+                    </td>
+                    <td className="py-3 pr-4 text-slate-600">
+                      {tx.paymentMethod ?? "SSLCommerz"}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          tx.paymentStatus === "PAID"
+                            ? "bg-[#E9F6EF] text-[#064E32]"
+                            : tx.paymentStatus === "REFUND_REQUIRED"
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {tx.paymentStatus}
+                      </span>
+                    </td>
+                    <td className="py-3 text-slate-500">
+                      {new Date(tx.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>

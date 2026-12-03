@@ -24,6 +24,7 @@ import {
   fetchCoachesByTrainApi,
   fetchScheduleByIdApi,
   fetchSeatAvailabilityApi,
+  initiatePaymentApi,
   type BackendBooking,
   type BackendCoach,
   type BookingPassengerPayload,
@@ -120,6 +121,7 @@ export function BookingPageClient() {
     null
   );
   const [cancelling, setCancelling] = useState(false);
+  const [initiatingPayment, setInitiatingPayment] = useState(false);
 
   const loadAvailability = useCallback(
     async (coachId: string) => {
@@ -302,6 +304,22 @@ export function BookingPageClient() {
     }
   };
 
+  const handleProceedToPayment = async () => {
+    if (!createdBooking || initiatingPayment) return;
+    setError(null);
+    setInitiatingPayment(true);
+    try {
+      const res = await initiatePaymentApi(createdBooking._id);
+      if (res.checkoutUrl && typeof window !== "undefined") {
+        window.location.assign(res.checkoutUrl);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.auth.errors.genericError);
+    } finally {
+      setInitiatingPayment(false);
+    }
+  };
+
   if (!scheduleId) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
@@ -471,9 +489,26 @@ export function BookingPageClient() {
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
+            {createdBooking.bookingStatus === "PENDING_PAYMENT" && (
+              <button
+                type="button"
+                disabled={initiatingPayment}
+                onClick={handleProceedToPayment}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#087443] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#064E32] disabled:opacity-60"
+              >
+                {initiatingPayment && (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                )}
+                <span>
+                  {initiatingPayment
+                    ? t.payment.initiatingPayment
+                    : t.payment.proceedToPayment}
+                </span>
+              </button>
+            )}
             <Link
               href="/dashboard"
-              className="rounded-xl bg-[#087443] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#064E32]"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               {t.auth.myDashboard}
             </Link>

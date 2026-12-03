@@ -271,6 +271,29 @@ export interface TranslationContent {
     statusLabel: string;
     seatsLabel: string;
   };
+  payment: {
+    proceedToPayment: string;
+    initiatingPayment: string;
+    verifyingPayment: string;
+    successTitle: string;
+    successSubtitle: string;
+    failedTitle: string;
+    failedSubtitle: string;
+    cancelledTitle: string;
+    cancelledSubtitle: string;
+    pendingTitle: string;
+    pendingSubtitle: string;
+    latePaymentNotice: string;
+    transactionId: string;
+    amountLabel: string;
+    methodLabel: string;
+    dateLabel: string;
+    historyTitle: string;
+    historySubtitle: string;
+    noTransactions: string;
+    loadingTransactions: string;
+    refreshStatus: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -621,6 +644,34 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       statusLabel: "Status",
       seatsLabel: "Seats",
     },
+    payment: {
+      proceedToPayment: "Proceed to Payment (SSLCommerz)",
+      initiatingPayment: "Connecting to SSLCommerz...",
+      verifyingPayment: "Verifying payment status with server...",
+      successTitle: "Payment Verified",
+      successSubtitle:
+        "Your payment has been validated server-side and your booking status is updated.",
+      failedTitle: "Payment Failed",
+      failedSubtitle:
+        "Your payment could not be completed. Your booking was not confirmed.",
+      cancelledTitle: "Payment Cancelled",
+      cancelledSubtitle:
+        "You cancelled the payment at the gateway. No charge was confirmed.",
+      pendingTitle: "Payment Verification / Reconciliation",
+      pendingSubtitle:
+        "We are verifying your payment status with the server.",
+      latePaymentNotice:
+        "Your payment succeeded after the seat hold expired. The transaction has been recorded for manual refund/reconciliation.",
+      transactionId: "Transaction ID",
+      amountLabel: "Amount",
+      methodLabel: "Method",
+      dateLabel: "Date",
+      historyTitle: "Payment History",
+      historySubtitle: "Your SSLCommerz payment transactions.",
+      noTransactions: "No payment transactions yet.",
+      loadingTransactions: "Loading payment history...",
+      refreshStatus: "Refresh Status",
+    },
   },
   bn: {
     nav: {
@@ -970,6 +1021,34 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       loadingBookings: "আপনার বুকিং তালিকা লোড হচ্ছে...",
       statusLabel: "অবস্থা",
       seatsLabel: "আসন",
+    },
+    payment: {
+      proceedToPayment: "পেমেন্ট করুন (SSLCommerz)",
+      initiatingPayment: "SSLCommerz-এর সাথে সংযুক্ত হচ্ছে...",
+      verifyingPayment: "সার্ভার থেকে পেমেন্ট অবস্থা যাচাই করা হচ্ছে...",
+      successTitle: "পেমেন্ট যাচাই সম্পন্ন",
+      successSubtitle:
+        "সার্ভার-সাইডে আপনার পেমেন্ট যাচাই হয়েছে এবং বুকিং আপডেট করা হয়েছে।",
+      failedTitle: "পেমেন্ট ব্যর্থ হয়েছে",
+      failedSubtitle:
+        "আপনার পেমেন্ট সম্পন্ন হয়নি। বুকিং নিশ্চিত করা হয়নি।",
+      cancelledTitle: "পেমেন্ট বাতিল করা হয়েছে",
+      cancelledSubtitle:
+        "আপনি গেটওয়েতে পেমেন্ট বাতিল করেছেন। কোনো চার্জ নিশ্চিত হয়নি।",
+      pendingTitle: "পেমেন্ট যাচাই ও সমন্বয়",
+      pendingSubtitle:
+        "সার্ভার থেকে আপনার পেমেন্ট অবস্থা যাচাই করা হচ্ছে।",
+      latePaymentNotice:
+        "আসন হোল্ডের মেয়াদ শেষ হওয়ার পর পেমেন্ট সম্পন্ন হয়েছে। ম্যানুয়াল রিফান্ড/সমন্বয়ের জন্য লেনদেনটি সংরক্ষিত হয়েছে।",
+      transactionId: "ট্রানজেকশন আইডি",
+      amountLabel: "পরিমাণ",
+      methodLabel: "মাধ্যম",
+      dateLabel: "তারিখ",
+      historyTitle: "পেমেন্ট ইতিহাস",
+      historySubtitle: "আপনার SSLCommerz পেমেন্ট লেনদেনসমূহ।",
+      noTransactions: "এখনো কোনো পেমেন্ট লেনদেন নেই।",
+      loadingTransactions: "পেমেন্ট ইতিহাস লোড হচ্ছে...",
+      refreshStatus: "অবস্থা রিফ্রেশ করুন",
     },
   },
 };

@@ -56,6 +56,7 @@ export interface IBooking {
   totalAmount: number | null;
   bookingStatus: BookingStatus;
   paymentStatus: PaymentStatus;
+  reconciliationStatus?: 'NONE' | 'LATE_PAYMENT_NEEDS_REFUND';
   expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -170,6 +171,11 @@ const bookingSchema = new Schema<BookingDocument>(
       required: true,
       enum: PAYMENT_STATUSES,
       default: 'UNPAID',
+    },
+    reconciliationStatus: {
+      type: String,
+      enum: ['NONE', 'LATE_PAYMENT_NEEDS_REFUND'],
+      default: 'NONE',
     },
     expiresAt: {
       type: Date,

@@ -12,6 +12,7 @@ import authAccessRouter from './modules/auth/auth.route.js';
 import bookingRouter from './modules/bookings/booking.route.js';
 import coachRouter from './modules/coaches/coach.route.js';
 import healthRouter from './modules/health/health.route.js';
+import paymentRouter from './modules/payment/payment.route.js';
 import routeRouter from './modules/routes/route.route.js';
 import scheduleRouter from './modules/schedules/schedule.route.js';
 import searchRouter from './modules/search/search.route.js';
@@ -46,6 +47,7 @@ app.use('/api/v1/search', searchRouter);
 app.use('/api/v1/coaches', coachRouter);
 app.use('/api/v1/seats', seatRouter);
 app.use('/api/v1/bookings', bookingRouter);
+app.use('/api/v1/payments', paymentRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

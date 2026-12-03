@@ -38,6 +38,39 @@ const envSchema = z.object({
   SMTP_USER: z.string().trim().optional(),
   SMTP_PASS: z.string().trim().optional(),
   EMAIL_FROM: z.string().trim().default('noreply@railbook-bd.local'),
+  SSLCOMMERZ_MODE: z.enum(['sandbox', 'production']).default('sandbox'),
+  SSLCOMMERZ_STORE_ID: z.string().trim().optional(),
+  SSLCOMMERZ_STORE_PASSWORD: z.string().trim().optional(),
+  SSLCOMMERZ_SANDBOX_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://sandbox.sslcommerz.com'),
+  SSLCOMMERZ_PRODUCTION_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('https://securepay.sslcommerz.com'),
+  SSLCOMMERZ_SUCCESS_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('http://localhost:5000/api/v1/payments/sslcommerz/success'),
+  SSLCOMMERZ_FAIL_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('http://localhost:5000/api/v1/payments/sslcommerz/fail'),
+  SSLCOMMERZ_CANCEL_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('http://localhost:5000/api/v1/payments/sslcommerz/cancel'),
+  SSLCOMMERZ_IPN_URL: z
+    .string()
+    .trim()
+    .url()
+    .default('http://localhost:5000/api/v1/payments/sslcommerz/ipn'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
