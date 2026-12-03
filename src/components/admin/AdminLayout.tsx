@@ -12,6 +12,7 @@ import {
   Layers,
   Armchair,
   TicketCheck,
+  Ticket,
   CreditCard,
   AlertTriangle,
   Users,
@@ -43,6 +44,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: "/admin/coaches", label: t.admin.nav.coaches, icon: Layers },
     { href: "/admin/seats", label: t.admin.nav.seats, icon: Armchair },
     { href: "/admin/bookings", label: t.admin.nav.bookings, icon: TicketCheck },
+    { href: "/admin/tickets", label: t.admin.nav.tickets, icon: Ticket },
     { href: "/admin/payments", label: t.admin.nav.payments, icon: CreditCard },
     {
       href: "/admin/payment-reconciliation",

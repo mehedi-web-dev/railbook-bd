@@ -7,9 +7,11 @@ import {
 } from '../../utils/date.js';
 import { buildPaginationMeta, parsePagination } from '../../utils/pagination.js';
 import { CoachModel } from '../coaches/coach.model.js';
+import { notificationService } from '../notifications/notification.service.js';
 import { ScheduleModel } from '../schedules/schedule.model.js';
 import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
 import { SeatModel } from '../seats/seat.model.js';
+import { ticketService } from '../tickets/ticket.service.js';
 import { TrainModel } from '../trains/train.model.js';
 import { BookingModel } from './booking.model.js';
 
@@ -281,7 +283,37 @@ export const bookingService = {
         throw new ApiError(500, 'Booking transaction did not complete');
       }
 
-      return await this.getMyBookingById(String(createdBookingId), input.userId);
+      const createdBooking = await this.getMyBookingById(
+        String(createdBookingId),
+        input.userId
+      );
+
+      const trainObj = createdBooking.train as { name?: string } | undefined;
+      const depObj = createdBooking.departureStation as
+        | { name?: string }
+        | undefined;
+      const arrObj = createdBooking.arrivalStation as
+        | { name?: string }
+        | undefined;
+
+      await notificationService.safeDispatchForUser({
+        userId: input.userId,
+        bookingId: String(createdBookingId),
+        notificationType: 'BOOKING_CREATED',
+        idempotencyKey: `booking-created:${String(createdBookingId)}`,
+        templateData: {
+          bookingReference: createdBooking.bookingReference,
+          trainName: trainObj?.name,
+          originStation: depObj?.name,
+          destinationStation: arrObj?.name,
+          journeyDate: createdBooking.journeyDate,
+          seatNumbers: (createdBooking.passengers ?? []).map(
+            (p) => p.seatNumber
+          ),
+        },
+      });
+
+      return createdBooking;
     } catch (error) {
       if (
         error instanceof Error &&
@@ -410,7 +442,24 @@ export const bookingService = {
         );
       });
 
-      return await this.getMyBookingById(bookingId, userId);
+      const cancelledBooking = await this.getMyBookingById(bookingId, userId);
+
+      await ticketService
+        .syncTicketStatusForBooking(bookingId, 'CANCELLED')
+        .catch(() => null);
+
+      await notificationService.safeDispatchForUser({
+        userId,
+        bookingId,
+        notificationType: 'BOOKING_CANCELLED',
+        idempotencyKey: `booking-cancelled:${bookingId}`,
+        templateData: {
+          bookingReference: cancelledBooking.bookingReference,
+          journeyDate: cancelledBooking.journeyDate,
+        },
+      });
+
+      return cancelledBooking;
     } finally {
       await session.endSession();
     }

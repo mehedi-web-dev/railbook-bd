@@ -1,4 +1,4 @@
-import type { PaginationMeta } from "@/lib/railway-api";
+import type { DigitalTicketItem, PaginationMeta } from "@/lib/railway-api";
 
 const rawBaseUrl =
   process.env.NEXT_PUBLIC_SERVER_BASE_URL ||
@@ -593,4 +593,25 @@ export async function adminListAuditLogsApi(params: {
   return adminFetch<AdminListResponse<AdminAuditLogItem>>(
     `/api/v1/admin/audit-logs?${qs.toString()}`
   );
+}
+
+export async function adminListTicketsApi(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  ticketStatus?: string;
+}): Promise<{
+  tickets: DigitalTicketItem[];
+  pagination: PaginationMeta;
+}> {
+  const qs = new URLSearchParams({
+    page: String(params.page ?? 1),
+    limit: String(params.limit ?? 20),
+    ...(params.search ? { search: params.search } : {}),
+    ...(params.ticketStatus ? { ticketStatus: params.ticketStatus } : {}),
+  });
+  return adminFetch<{
+    tickets: DigitalTicketItem[];
+    pagination: PaginationMeta;
+  }>(`/api/v1/admin/tickets?${qs.toString()}`);
 }

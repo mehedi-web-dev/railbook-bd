@@ -35,6 +35,8 @@ vi.mock("@/lib/railway-api", () => ({
     mockFetchPaymentStatusApi(...args),
   fetchMyPaymentsApi: (...args: unknown[]) => mockFetchMyPaymentsApi(...args),
   fetchMyBookingsApi: (...args: unknown[]) => mockFetchMyBookingsApi(...args),
+  fetchMyTicketsApi: async () => ({ tickets: [], pagination: {} }),
+  getTicketPdfUrl: (ref: string) => `/api/v1/tickets/${ref}/pdf`,
   initiatePaymentApi: (...args: unknown[]) => mockInitiatePaymentApi(...args),
   cancelBookingApi: vi.fn(),
 }));

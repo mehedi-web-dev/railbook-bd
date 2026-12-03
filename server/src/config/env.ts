@@ -35,8 +35,15 @@ const envSchema = z.object({
     .default('http://localhost:5000'),
   SMTP_HOST: z.string().trim().optional(),
   SMTP_PORT: z.coerce.number().int().positive().optional(),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
   SMTP_USER: z.string().trim().optional(),
   SMTP_PASS: z.string().trim().optional(),
+  SMTP_PASSWORD: z.string().trim().optional(),
+  SMTP_FROM_NAME: z.string().trim().default('RailBook BD'),
+  SMTP_FROM_EMAIL: z.string().trim().optional(),
   EMAIL_FROM: z.string().trim().default('noreply@railbook-bd.local'),
   SSLCOMMERZ_MODE: z.enum(['sandbox', 'production']).default('sandbox'),
   SSLCOMMERZ_STORE_ID: z.string().trim().optional(),

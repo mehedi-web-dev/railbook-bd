@@ -308,6 +308,7 @@ export interface TranslationContent {
       coaches: string;
       seats: string;
       bookings: string;
+      tickets: string;
       payments: string;
       reconciliation: string;
       users: string;
@@ -331,6 +332,32 @@ export interface TranslationContent {
       status: string;
       confirm: string;
     };
+  };
+  tickets: {
+    myTicketsTitle: string;
+    myTicketsSubtitle: string;
+    noTickets: string;
+    loading: string;
+    errorLoad: string;
+    ticketRef: string;
+    bookingRef: string;
+    issuedAt: string;
+    passengers: string;
+    seats: string;
+    viewDetails: string;
+    downloadPdf: string;
+    printTicket: string;
+    verifyOnline: string;
+    closeModal: string;
+    verifyTitle: string;
+    verifyValid: string;
+    verifyCancelled: string;
+    verifyRefunded: string;
+    verifyInvalid: string;
+    verifyUnavailable: string;
+    disclaimerLabel: string;
+    adminTitle: string;
+    adminSubtitle: string;
   };
 }
 
@@ -725,6 +752,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         coaches: "Coaches",
         seats: "Seats",
         bookings: "Bookings",
+        tickets: "Tickets",
         payments: "Payments",
         reconciliation: "Reconciliation",
         users: "Users",
@@ -748,6 +776,33 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         status: "Status",
         confirm: "Confirm",
       },
+    },
+    tickets: {
+      myTicketsTitle: "My Digital Tickets",
+      myTicketsSubtitle:
+        "Confirmed tickets issued after verified payment. Download printable PDF or verify online.",
+      noTickets: "No digital tickets issued yet.",
+      loading: "Loading tickets...",
+      errorLoad: "Unable to load tickets right now.",
+      ticketRef: "Ticket Reference",
+      bookingRef: "Booking Reference",
+      issuedAt: "Issued At",
+      passengers: "Passengers",
+      seats: "Seats",
+      viewDetails: "View Ticket",
+      downloadPdf: "Download PDF",
+      printTicket: "Print",
+      verifyOnline: "Verify Online",
+      closeModal: "Close",
+      verifyTitle: "Digital Ticket Verification",
+      verifyValid: "Valid Confirmed Ticket",
+      verifyCancelled: "Ticket Cancelled",
+      verifyRefunded: "Ticket Refunded",
+      verifyInvalid: "Invalid or Unknown Ticket",
+      verifyUnavailable: "Verification Unavailable",
+      disclaimerLabel: "Verification Notice",
+      adminTitle: "Digital Tickets",
+      adminSubtitle: "Inspect issued, cancelled, and refunded digital tickets.",
     },
   },
   bn: {
@@ -1141,6 +1196,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         coaches: "কোচ",
         seats: "আসন",
         bookings: "বুকিং",
+        tickets: "টিকিট",
         payments: "পেমেন্ট",
         reconciliation: "সমন্বয়",
         users: "ব্যবহারকারী",
@@ -1164,6 +1220,33 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         status: "অবস্থা",
         confirm: "নিশ্চিত করুন",
       },
+    },
+    tickets: {
+      myTicketsTitle: "আমার ডিজিটাল টিকিট",
+      myTicketsSubtitle:
+        "পেমেন্ট যাচাইয়ের পর ইস্যুকৃত নিশ্চিত টিকিট। প্রিন্টযোগ্য PDF ডাউনলোড বা অনলাইনে যাচাই করুন।",
+      noTickets: "এখনো কোনো ডিজিটাল টিকিট ইস্যু করা হয়নি।",
+      loading: "টিকিট লোড হচ্ছে...",
+      errorLoad: "এই মুহূর্তে টিকিট লোড করা যাচ্ছে না।",
+      ticketRef: "টিকিট রেফারেন্স",
+      bookingRef: "বুকিং রেফারেন্স",
+      issuedAt: "ইস্যুর সময়",
+      passengers: "যাত্রীবৃন্দ",
+      seats: "আসনসমূহ",
+      viewDetails: "টিকিট দেখুন",
+      downloadPdf: "PDF ডাউনলোড",
+      printTicket: "প্রিন্ট",
+      verifyOnline: "অনলাইনে যাচাই",
+      closeModal: "বন্ধ করুন",
+      verifyTitle: "ডিজিটাল টিকিট যাচাই",
+      verifyValid: "বৈধ নিশ্চিত টিকিট",
+      verifyCancelled: "টিকিট বাতিল করা হয়েছে",
+      verifyRefunded: "টিকিট রিফান্ড সম্পন্ন",
+      verifyInvalid: "অবৈধ বা অজানা টিকিট",
+      verifyUnavailable: "যাচাইকরণ উপলব্ধ নয়",
+      disclaimerLabel: "যাচাইকরণ বিজ্ঞপ্তি",
+      adminTitle: "ডিজিটাল টিকিটসমূহ",
+      adminSubtitle: "ইস্যু, বাতিল এবং রিফান্ডকৃত ডিজিটাল টিকিট পর্যবেক্ষণ করুন।",
     },
   },
 };

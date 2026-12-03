@@ -4,7 +4,9 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { buildPaginationMeta, parsePagination } from '../../utils/pagination.js';
 import { BookingModel } from '../bookings/booking.model.js';
+import { notificationService } from '../notifications/notification.service.js';
 import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
+import { ticketService } from '../tickets/ticket.service.js';
 import { PaymentTransactionModel } from './payment.model.js';
 import { sslcommerzGateway } from './sslcommerz.gateway.js';
 
@@ -404,6 +406,97 @@ export const paymentService = {
           outcome = 'LATE_PAYMENT_NEEDS_REFUND';
         }
       });
+
+      if (outcome === 'CONFIRMED') {
+        try {
+          const issuedTicket =
+            await ticketService.issueTicketForConfirmedBooking(
+              String(tx.booking),
+              'SYSTEM'
+            );
+
+          type PostConfirmBookingSummary = {
+            bookingReference?: string;
+            journeyDate?: string;
+            passengers?: Array<{ seatNumber?: string }>;
+            train?: { name?: string };
+            departureStation?: { name?: string };
+            arrivalStation?: { name?: string };
+          };
+
+          const bookingDoc = await (async (): Promise<PostConfirmBookingSummary | null> => {
+            try {
+              return (await BookingModel.findById(tx.booking)
+                .populate('train', 'name')
+                .populate('departureStation', 'name')
+                .populate('arrivalStation', 'name')
+                .lean()) as PostConfirmBookingSummary | null;
+            } catch {
+              return null;
+            }
+          })();
+
+          await notificationService.safeDispatchForUser({
+            userId: tx.userId,
+            bookingId: String(tx.booking),
+            notificationType: 'PAYMENT_VERIFIED',
+            idempotencyKey: `payment-verified:${tx.transactionId}`,
+            templateData: {
+              bookingReference:
+                bookingDoc?.bookingReference ?? String(tx.booking),
+              transactionId: tx.transactionId,
+              amount: tx.amount,
+              currency: tx.currency,
+              journeyDate: bookingDoc?.journeyDate,
+            },
+          });
+
+          if (issuedTicket) {
+            await notificationService.safeDispatchForUser({
+              userId: tx.userId,
+              bookingId: String(tx.booking),
+              ticketId: String(issuedTicket._id),
+              notificationType: 'TICKET_ISSUED',
+              idempotencyKey: `ticket-issued:${issuedTicket.ticketReference}`,
+              templateData: {
+                bookingReference:
+                  bookingDoc?.bookingReference ?? String(tx.booking),
+                ticketReference: issuedTicket.ticketReference,
+                trainName: bookingDoc?.train?.name,
+                originStation: bookingDoc?.departureStation?.name,
+                destinationStation: bookingDoc?.arrivalStation?.name,
+                journeyDate: bookingDoc?.journeyDate,
+                seatNumbers: (bookingDoc?.passengers ?? [])
+                  .map((p) => p.seatNumber)
+                  .filter((s): s is string => Boolean(s)),
+                amount: tx.amount,
+                currency: tx.currency,
+              },
+            });
+          }
+        } catch (postConfirmErr) {
+          console.error(
+            '[PaymentService] Post-confirmation ticket/notification error:',
+            postConfirmErr instanceof Error
+              ? postConfirmErr.message
+              : postConfirmErr
+          );
+        }
+      } else if (outcome === 'LATE_PAYMENT_NEEDS_REFUND') {
+        await notificationService.safeDispatchForUser({
+          userId: tx.userId,
+          bookingId: String(tx.booking),
+          notificationType: 'REFUND_UPDATED',
+          idempotencyKey: `late-payment-refund:${tx.transactionId}`,
+          templateData: {
+            bookingReference: String(tx.booking),
+            transactionId: tx.transactionId,
+            amount: tx.amount,
+            currency: tx.currency,
+            refundStatus: 'REFUND_REQUIRED',
+          },
+        });
+      }
 
       return {
         outcome,

@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { authenticate, authorizeAdmin } from '../../middlewares/auth.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
+import { ticketController } from '../tickets/ticket.controller.js';
+import { adminListTicketsSchema } from '../tickets/ticket.validation.js';
 import { adminController } from './admin.controller.js';
 import {
   adminAuditLogsQuerySchema,
@@ -21,6 +23,11 @@ router.get(
   '/bookings',
   validate(adminBookingsQuerySchema),
   adminController.listBookings
+);
+router.get(
+  '/tickets',
+  validate(adminListTicketsSchema),
+  ticketController.adminListTickets
 );
 router.get(
   '/payments',

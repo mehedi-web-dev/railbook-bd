@@ -1,8 +1,10 @@
+import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
 export interface EmailSendResult {
   delivered: boolean;
-  reason?: 'SMTP_NOT_CONFIGURED';
+  reason?: 'SMTP_NOT_CONFIGURED' | 'SEND_FAILED';
+  errorMessage?: string;
 }
 
 export interface VerificationEmailInput {
@@ -17,6 +19,13 @@ export interface PasswordResetEmailInput {
   resetUrl: string;
 }
 
+export interface TemplatedEmailInput {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}
+
 export interface EmailService {
   isConfigured(): boolean;
   sendVerificationEmail(
@@ -25,11 +34,58 @@ export interface EmailService {
   sendPasswordResetEmail(
     input: PasswordResetEmailInput
   ): Promise<EmailSendResult>;
+  sendTemplatedEmail(input: TemplatedEmailInput): Promise<EmailSendResult>;
 }
 
 class SmtpEmailService implements EmailService {
   isConfigured(): boolean {
-    return Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+    const pass = env.SMTP_PASSWORD ?? env.SMTP_PASS;
+    return Boolean(env.SMTP_HOST && env.SMTP_USER && pass);
+  }
+
+  private createTransport() {
+    const pass = env.SMTP_PASSWORD ?? env.SMTP_PASS;
+    return nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT ?? 587,
+      secure: Boolean(env.SMTP_SECURE),
+      auth: {
+        user: env.SMTP_USER,
+        pass,
+      },
+    });
+  }
+
+  private getFromAddress(): string {
+    const email = env.SMTP_FROM_EMAIL ?? env.EMAIL_FROM;
+    return `"${env.SMTP_FROM_NAME}" <${email}>`;
+  }
+
+  async sendTemplatedEmail(
+    input: TemplatedEmailInput
+  ): Promise<EmailSendResult> {
+    if (!this.isConfigured()) {
+      return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
+    }
+
+    try {
+      const transporter = this.createTransport();
+      await transporter.sendMail({
+        from: this.getFromAddress(),
+        to: input.to,
+        subject: input.subject,
+        html: input.html,
+        text: input.text,
+      });
+      return { delivered: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'SMTP delivery failed';
+      return {
+        delivered: false,
+        reason: 'SEND_FAILED',
+        errorMessage: msg,
+      };
+    }
   }
 
   async sendVerificationEmail(
@@ -42,8 +98,12 @@ class SmtpEmailService implements EmailService {
       return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
     }
 
-    // SMTP transport integration point (tokens/URLs are never logged)
-    return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
+    return this.sendTemplatedEmail({
+      to: input.to,
+      subject: 'RailBook BD — Verify Your Email',
+      html: `<p>Hello ${input.userName},</p><p>Verify your email by opening: <a href="${input.verificationUrl}">Verify Email</a></p>`,
+      text: `Hello ${input.userName}, verify your email: ${input.verificationUrl}`,
+    });
   }
 
   async sendPasswordResetEmail(
@@ -56,8 +116,12 @@ class SmtpEmailService implements EmailService {
       return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
     }
 
-    // SMTP transport integration point (reset tokens/URLs are never logged)
-    return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
+    return this.sendTemplatedEmail({
+      to: input.to,
+      subject: 'RailBook BD — Password Reset Request',
+      html: `<p>Hello ${input.userName},</p><p>Reset your password: <a href="${input.resetUrl}">Reset Password</a></p>`,
+      text: `Hello ${input.userName}, reset your password: ${input.resetUrl}`,
+    });
   }
 }
 

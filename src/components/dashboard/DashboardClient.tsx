@@ -18,6 +18,11 @@ import {
   Loader2,
   XCircle,
   CreditCard,
+  Ticket,
+  Download,
+  Printer,
+  ExternalLink,
+  X,
 } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
@@ -25,8 +30,11 @@ import {
   cancelBookingApi,
   fetchMyBookingsApi,
   fetchMyPaymentsApi,
+  fetchMyTicketsApi,
+  getTicketPdfUrl,
   initiatePaymentApi,
   type BackendBooking,
+  type DigitalTicketItem,
   type PaymentTransactionItem,
 } from "@/lib/railway-api";
 
@@ -53,6 +61,11 @@ export function DashboardClient() {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [payments, setPayments] = useState<PaymentTransactionItem[]>([]);
   const [paymentsLoading, setPaymentsLoading] = useState(true);
+  const [tickets, setTickets] = useState<DigitalTicketItem[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(true);
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
+  const [selectedTicket, setSelectedTicket] =
+    useState<DigitalTicketItem | null>(null);
 
   const user = session?.user as ExtendedUser | undefined;
 
@@ -79,6 +92,20 @@ export function DashboardClient() {
       })
       .finally(() => {
         if (active) setPaymentsLoading(false);
+      });
+
+    fetchMyTicketsApi()
+      .then((res) => {
+        if (active) {
+          setTickets(res.tickets);
+          setTicketsError(null);
+        }
+      })
+      .catch(() => {
+        if (active) setTicketsError("load_error");
+      })
+      .finally(() => {
+        if (active) setTicketsLoading(false);
       });
 
     return () => {
@@ -525,6 +552,217 @@ export function DashboardClient() {
           </div>
         )}
       </section>
+
+      {/* My Digital Tickets */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+        <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <Ticket className="h-5 w-5 text-[#086A42]" />
+              {t.tickets.myTicketsTitle}
+            </h2>
+            <p className="text-xs text-slate-500">{t.tickets.myTicketsSubtitle}</p>
+          </div>
+        </div>
+
+        {ticketsLoading ? (
+          <div className="flex items-center gap-2 py-8 text-sm text-slate-500">
+            <Loader2 className="h-4 w-4 animate-spin text-[#086A42]" />
+            {t.tickets.loading}
+          </div>
+        ) : ticketsError ? (
+          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {t.tickets.errorLoad}
+          </div>
+        ) : tickets.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
+            {t.tickets.noTickets}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {tickets.map((ticket) => (
+              <div
+                key={ticket.id}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-[#086A42]/40"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-sm font-bold text-[#086A42]">
+                      {ticket.ticketReference}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        ticket.ticketStatus === "ISSUED"
+                          ? "bg-[#E9F6EF] text-[#064E32]"
+                          : ticket.ticketStatus === "CANCELLED"
+                            ? "bg-rose-100 text-rose-800"
+                            : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {ticket.ticketStatus}
+                    </span>
+                  </div>
+
+                  {ticket.booking && (
+                    <div className="text-sm text-slate-700">
+                      <p className="font-semibold text-slate-900">
+                        {ticket.booking.train?.name ?? "RailBook Train"}{" "}
+                        {ticket.booking.train?.trainNumber
+                          ? `(${ticket.booking.train.trainNumber})`
+                          : ""}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {ticket.booking.originStation?.name ?? "Origin"} →{" "}
+                        {ticket.booking.destinationStation?.name ?? "Destination"}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {ticket.booking.journeyDate} •{" "}
+                        {ticket.booking.departureTime ?? "Unavailable"} •{" "}
+                        {t.tickets.seats}:{" "}
+                        {ticket.booking.passengers
+                          .map((p) => p.seatNumber)
+                          .join(", ") || "Unavailable"}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTicket(ticket)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {t.tickets.viewDetails}
+                  </button>
+                  <a
+                    href={getTicketPdfUrl(ticket.ticketReference)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#086A42] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#064E32]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {t.tickets.downloadPdf}
+                  </a>
+                  <Link
+                    href={`/ticket/verify/${ticket.ticketReference}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#086A42] hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {t.tickets.verifyOnline}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {selectedTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {t.tickets.ticketRef}
+                </p>
+                <h3 className="font-mono text-lg font-extrabold text-[#086A42]">
+                  {selectedTicket.ticketReference}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTicket(null)}
+                aria-label={t.tickets.closeModal}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm text-slate-700">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
+                <div>
+                  <span className="text-xs text-slate-500">
+                    {t.tickets.bookingRef}
+                  </span>
+                  <p className="font-mono font-semibold text-slate-900">
+                    {selectedTicket.booking?.bookingReference ?? "Unavailable"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-slate-500">
+                    {t.tickets.issuedAt}
+                  </span>
+                  <p className="font-semibold text-slate-900">
+                    {new Date(selectedTicket.issuedAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              {selectedTicket.booking && (
+                <>
+                  <div>
+                    <span className="text-xs text-slate-500">Train & Route</span>
+                    <p className="font-semibold text-slate-900">
+                      {selectedTicket.booking.train?.name ?? "Unavailable"} (
+                      {selectedTicket.booking.originStation?.name ?? "—"} →{" "}
+                      {selectedTicket.booking.destinationStation?.name ?? "—"})
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {selectedTicket.booking.journeyDate} •{" "}
+                      {selectedTicket.booking.departureTime ?? "Unavailable"} •{" "}
+                      {selectedTicket.booking.coachName}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-xs text-slate-500">
+                      {t.tickets.passengers}
+                    </span>
+                    <ul className="mt-1 space-y-1">
+                      {selectedTicket.booking.passengers.map((p, idx) => (
+                        <li
+                          key={`${p.fullName}-${idx}`}
+                          className="flex justify-between rounded-lg border border-slate-100 px-3 py-1.5 text-xs"
+                        >
+                          <span className="font-medium text-slate-900">
+                            {p.fullName}
+                          </span>
+                          <span className="font-mono text-slate-600">
+                            {p.seatNumber}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Printer className="h-4 w-4" />
+                {t.tickets.printTicket}
+              </button>
+              <a
+                href={getTicketPdfUrl(selectedTicket.ticketReference)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#086A42] px-4 py-2 text-xs font-semibold text-white hover:bg-[#064E32]"
+              >
+                <Download className="h-4 w-4" />
+                {t.tickets.downloadPdf}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

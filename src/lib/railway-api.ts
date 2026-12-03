@@ -403,3 +403,91 @@ export async function fetchPaymentStatusApi(
     `/api/v1/payments/status/${encodeURIComponent(transactionId)}`
   );
 }
+
+export type TicketStatus =
+  | "ISSUED"
+  | "CANCELLED"
+  | "REFUND_PENDING"
+  | "REFUNDED";
+
+export interface DigitalTicketItem {
+  id: string;
+  ticketReference: string;
+  ticketStatus: TicketStatus;
+  issuedAt: string;
+  issuedBy: string;
+  userId: string;
+  verificationUrl: string;
+  booking: {
+    id: string;
+    bookingReference: string;
+    journeyDate: string;
+    bookingStatus: string;
+    paymentStatus: string;
+    passengerCount: number;
+    passengers: { fullName: string; seatNumber: string }[];
+    coachClass: string;
+    totalAmount: number | null;
+    train: { name: string; trainNumber: string } | null;
+    originStation: { name: string; code: string } | null;
+    destinationStation: { name: string; code: string } | null;
+    departureTime: string | null;
+    coachName: string;
+  } | null;
+  payment: {
+    transactionId: string;
+    amount: number | null;
+    currency: string;
+    paymentStatus: string;
+    validationStatus: string;
+    completedAt: string | null;
+  } | null;
+}
+
+export interface PublicTicketVerificationResponse {
+  found: boolean;
+  valid: boolean;
+  ticketReference: string;
+  ticketStatus: TicketStatus | "INVALID";
+  bookingStatus: string;
+  journeyDate?: string | null;
+  departureTime?: string | null;
+  train?: { name: string; trainNumber: string } | null;
+  originStation?: { name: string; code: string } | null;
+  destinationStation?: { name: string; code: string } | null;
+  issuedAt?: string;
+  message?: string;
+  disclaimer: string;
+}
+
+export async function fetchMyTicketsApi(): Promise<{
+  tickets: DigitalTicketItem[];
+  pagination: PaginationMeta;
+}> {
+  return fetchApi<{
+    tickets: DigitalTicketItem[];
+    pagination: PaginationMeta;
+  }>("/api/v1/tickets/my?limit=20");
+}
+
+export async function fetchTicketByRefApi(
+  ticketReference: string
+): Promise<DigitalTicketItem> {
+  return fetchApi<DigitalTicketItem>(
+    `/api/v1/tickets/${encodeURIComponent(ticketReference)}`
+  );
+}
+
+export function getTicketPdfUrl(ticketReference: string): string {
+  return `${API_BASE_URL}/api/v1/tickets/${encodeURIComponent(ticketReference)}/pdf`;
+}
+
+export async function verifyTicketPublicApi(
+  ticketReference: string,
+  token?: string
+): Promise<PublicTicketVerificationResponse> {
+  const qs = token ? `?token=${encodeURIComponent(token)}` : "";
+  return fetchApi<PublicTicketVerificationResponse>(
+    `/api/v1/tickets/verify/${encodeURIComponent(ticketReference)}${qs}`
+  );
+}

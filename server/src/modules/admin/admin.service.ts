@@ -7,11 +7,13 @@ import {
 } from '../../utils/pagination.js';
 import { auditLogService } from '../audit-logs/auditLog.service.js';
 import { BookingModel } from '../bookings/booking.model.js';
+import { notificationService } from '../notifications/notification.service.js';
 import { PaymentTransactionModel } from '../payment/payment.model.js';
 import { RouteModel } from '../routes/route.model.js';
 import { ScheduleModel } from '../schedules/schedule.model.js';
 import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
 import { StationModel } from '../stations/station.model.js';
+import { ticketService } from '../tickets/ticket.service.js';
 import { TrainModel } from '../trains/train.model.js';
 
 export const adminService = {
@@ -427,6 +429,30 @@ export const adminService = {
       newState: {
         reconciliationDecision: tx.reconciliationDecision,
         reconciliationNote: tx.reconciliationNote,
+      },
+    });
+
+    if (params.decision === 'MANUAL_REFUND_INITIATED') {
+      await ticketService
+        .syncTicketStatusForBooking(String(tx.booking), 'REFUND_PENDING')
+        .catch(() => null);
+    } else if (params.decision === 'MANUAL_REFUND_COMPLETED') {
+      await ticketService
+        .syncTicketStatusForBooking(String(tx.booking), 'REFUNDED')
+        .catch(() => null);
+    }
+
+    await notificationService.safeDispatchForUser({
+      userId: tx.userId,
+      bookingId: String(tx.booking),
+      notificationType: 'REFUND_UPDATED',
+      idempotencyKey: `refund-updated:${tx.transactionId}:${params.decision}`,
+      templateData: {
+        bookingReference: String(tx.booking),
+        transactionId: tx.transactionId,
+        amount: tx.amount,
+        currency: tx.currency,
+        refundStatus: params.decision,
       },
     });
 

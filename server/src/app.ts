@@ -19,6 +19,7 @@ import scheduleRouter from './modules/schedules/schedule.route.js';
 import searchRouter from './modules/search/search.route.js';
 import seatRouter from './modules/seats/seat.route.js';
 import stationRouter from './modules/stations/station.route.js';
+import ticketRouter from './modules/tickets/ticket.route.js';
 import trainRouter from './modules/trains/train.route.js';
 
 const app = express();
@@ -49,6 +50,7 @@ app.use('/api/v1/coaches', coachRouter);
 app.use('/api/v1/seats', seatRouter);
 app.use('/api/v1/bookings', bookingRouter);
 app.use('/api/v1/payments', paymentRouter);
+app.use('/api/v1/tickets', ticketRouter);
 app.use('/api/v1/admin', adminRouter);
 
 // 404 & centralized error handling
