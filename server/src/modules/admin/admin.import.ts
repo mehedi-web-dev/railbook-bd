@@ -42,6 +42,7 @@ const importTrainSchema = z.object({
 
 const importRouteSchema = z.object({
   routeCode: z.string().trim().min(2).max(40).toUpperCase(),
+  trainNumber: z.string().trim().min(1).max(20),
   originCode: z.string().trim().min(2).max(10).toUpperCase(),
   destinationCode: z.string().trim().min(2).max(10).toUpperCase(),
   distance: z.coerce.number().positive(),
@@ -252,18 +253,25 @@ export const adminImportService = {
       );
     }
 
-    const stationMap = new Map(
-      (await StationModel.find({}, '_id code').lean()).map((s) => [s.code, s._id])
-    );
+    const [stationMap, trainMap] = await Promise.all([
+      StationModel.find({}, '_id code')
+        .lean()
+        .then((list) => new Map(list.map((s) => [s.code, s._id]))),
+      TrainModel.find({}, '_id trainNumber')
+        .lean()
+        .then((list) => new Map(list.map((t) => [t.trainNumber, t._id]))),
+    ]);
 
     for (const r of input.routes) {
+      const train = trainMap.get(r.trainNumber);
       const originStation = stationMap.get(r.originCode);
       const destinationStation = stationMap.get(r.destinationCode);
-      if (!originStation || !destinationStation) continue;
+      if (!train || !originStation || !destinationStation) continue;
       await RouteModel.findOneAndUpdate(
         { routeCode: r.routeCode },
         {
           $set: {
+            train,
             routeCode: r.routeCode,
             originStation,
             destinationStation,
@@ -276,14 +284,9 @@ export const adminImportService = {
       );
     }
 
-    const [trainMap, routeMap] = await Promise.all([
-      TrainModel.find({}, '_id trainNumber')
-        .lean()
-        .then((list) => new Map(list.map((t) => [t.trainNumber, t._id]))),
-      RouteModel.find({}, '_id routeCode')
-        .lean()
-        .then((list) => new Map(list.map((r) => [r.routeCode, r._id]))),
-    ]);
+    const routeMap = await RouteModel.find({}, '_id routeCode')
+      .lean()
+      .then((list) => new Map(list.map((r) => [r.routeCode, r._id])));
 
     for (const sch of input.schedules) {
       const train = trainMap.get(sch.trainNumber);

@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "lint": "eslint src",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test": "tsx --test tests/**/*.test.ts",
+    "test:integration": "tsx --test tests/live.mongodb.integration.ts"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.29",
