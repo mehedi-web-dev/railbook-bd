@@ -45,9 +45,9 @@ const startServer = async (): Promise<void> => {
   try {
     await connectDatabase();
 
-    server = app.listen(env.PORT, () => {
+    server = app.listen(env.PORT, '0.0.0.0', () => {
       console.log(
-        `🚀 RailBook BD server running on port ${env.PORT} (${env.NODE_ENV})`
+        `🚀 RailBook BD server running on 0.0.0.0:${env.PORT} (${env.NODE_ENV})`
       );
     });
   } catch (error) {

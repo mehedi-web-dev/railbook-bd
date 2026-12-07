@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: railbook-bd-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: combined
+      - key: SEAT_HOLD_MINUTES
+        value: "10"
+      - key: CLIENT_URL
+        value: https://railbook-bd.vercel.app
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: SSLCOMMERZ_MODE
+        value: sandbox
+      - key: SSLCOMMERZ_STORE_ID
+        sync: false
+      - key: SSLCOMMERZ_STORE_PASSWORD
+        sync: false
+      - key: SSLCOMMERZ_SUCCESS_URL
+        sync: false
+      - key: SSLCOMMERZ_FAIL_URL
+        sync: false
+      - key: SSLCOMMERZ_CANCEL_URL
+        sync: false
+      - key: SSLCOMMERZ_IPN_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: RailBook BD
+      - key: SMTP_FROM_EMAIL
+        sync: false
