@@ -491,3 +491,26 @@ export async function verifyTicketPublicApi(
     `/api/v1/tickets/verify/${encodeURIComponent(ticketReference)}${qs}`
   );
 }
+
+export interface AiChatHistoryItem {
+  role: "user" | "model";
+  text: string;
+}
+
+export interface AiChatResponse {
+  reply: string;
+  model: string;
+  toolsUsed: string[];
+  disclaimer: string;
+}
+
+export async function sendAiChatApi(params: {
+  message: string;
+  history: AiChatHistoryItem[];
+  language?: "en" | "bn";
+}): Promise<AiChatResponse> {
+  return fetchApi<AiChatResponse>("/api/v1/ai/chat", {
+    method: "POST",
+    body: JSON.stringify(params),
+  });
+}

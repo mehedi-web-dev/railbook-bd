@@ -16,7 +16,7 @@
 ## 2. Render Service Configuration
 - **Service Type:** Web Service (`Node`)
 - **Region:** Choose closest region to your MongoDB Atlas cluster (e.g., Singapore / Mumbai for South Asia).
-- **Node Version:** `>=20.0.0` (declared in `server/package.json` `engines.node`).
+- **Node Version:** `>=22.0.0` (declared in `server/package.json` `engines.node`, required by `@google/genai`).
 
 ---
 
@@ -56,6 +56,10 @@ npm run start
 ### Optional Operational
 - `LOG_LEVEL` = `combined`
 - `SEAT_HOLD_MINUTES` = `10`
+
+### Optional Google Gemini AI Assistant
+- `GEMINI_API_KEY` = `<your-google-ai-studio-api-key>`
+- `GEMINI_MODEL` = `gemini-2.5-flash`
 
 ### Optional SMTP (Email Notifications)
 - `SMTP_HOST`, `SMTP_PORT` (`587`), `SMTP_SECURE` (`false`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_NAME` (`RailBook BD`), `SMTP_FROM_EMAIL`

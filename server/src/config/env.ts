@@ -78,6 +78,10 @@ const envSchema = z.object({
     .trim()
     .url()
     .default('http://localhost:5000/api/v1/payments/sslcommerz/ipn'),
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
+  GEMINI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(20000),
+  GEMINI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(128).max(4096).default(1024),
 }).superRefine((data, ctx) => {
   if (data.NODE_ENV !== 'production') return;
 

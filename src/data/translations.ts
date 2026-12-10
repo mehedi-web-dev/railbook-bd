@@ -359,6 +359,21 @@ export interface TranslationContent {
     adminTitle: string;
     adminSubtitle: string;
   };
+  ai: {
+    title: string;
+    statusOnline: string;
+    launcherLabel: string;
+    closeLabel: string;
+    welcomeMessage: string;
+    suggestedQuestions: string[];
+    inputPlaceholder: string;
+    sendLabel: string;
+    loadingText: string;
+    errorText: string;
+    retryLabel: string;
+    clearLabel: string;
+    authRequiredHint: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationContent> = {
@@ -804,6 +819,27 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       adminTitle: "Digital Tickets",
       adminSubtitle: "Inspect issued, cancelled, and refunded digital tickets.",
     },
+    ai: {
+      title: "RailBook AI",
+      statusOnline: "Online • EN / বাংলা",
+      launcherLabel: "Open RailBook AI Assistant",
+      closeLabel: "Close AI Assistant",
+      welcomeMessage:
+        "Assalamu Alaikum! I am RailBook AI. Ask me about searching trains, booking tickets, checking your booking status, or downloading PDF tickets.",
+      suggestedQuestions: [
+        "Find trains from Dhaka to Chattogram.",
+        "How do I book a train ticket?",
+        "How can I check my booking status?",
+        "How do I download my ticket PDF?",
+      ],
+      inputPlaceholder: "Ask RailBook AI in English or বাংলা...",
+      sendLabel: "Send message",
+      loadingText: "RailBook AI is thinking...",
+      errorText: "Could not reach RailBook AI. Please try again.",
+      retryLabel: "Retry",
+      clearLabel: "Clear chat",
+      authRequiredHint: "Sign in to check personal bookings and tickets.",
+    },
   },
   bn: {
     nav: {
@@ -1247,6 +1283,27 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       disclaimerLabel: "যাচাইকরণ বিজ্ঞপ্তি",
       adminTitle: "ডিজিটাল টিকিটসমূহ",
       adminSubtitle: "ইস্যু, বাতিল এবং রিফান্ডকৃত ডিজিটাল টিকিট পর্যবেক্ষণ করুন।",
+    },
+    ai: {
+      title: "RailBook AI",
+      statusOnline: "সক্রিয় • বাংলা / EN",
+      launcherLabel: "RailBook AI সহকারী খুলুন",
+      closeLabel: "সহকারী বন্ধ করুন",
+      welcomeMessage:
+        "আসসালামু আলাইকুম! আমি RailBook AI। ট্রেন খোঁজা, টিকিট বুকিং এবং আপনার বুকিং সংক্রান্ত তথ্য জানতে আমাকে প্রশ্ন করুন।",
+      suggestedQuestions: [
+        "ঢাকা থেকে চট্টগ্রামের ট্রেন খুঁজে দিন।",
+        "কীভাবে ট্রেনের টিকিট বুক করব?",
+        "আমার বুকিং স্ট্যাটাস কীভাবে দেখব?",
+        "টিকিট PDF ডাউনলোড করব কীভাবে?",
+      ],
+      inputPlaceholder: "বাংলা বা ইংরেজিতে আপনার প্রশ্ন লিখুন...",
+      sendLabel: "বার্তা পাঠান",
+      loadingText: "RailBook AI উত্তর তৈরি করছে...",
+      errorText: "RailBook AI-এর সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      retryLabel: "আবার চেষ্টা করুন",
+      clearLabel: "চ্যাট মুছুন",
+      authRequiredHint: "ব্যক্তিগত বুকিং ও টিকিট দেখতে লগইন করুন।",
     },
   },
 };

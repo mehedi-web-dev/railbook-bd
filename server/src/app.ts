@@ -14,6 +14,7 @@ import {
   requestLogger,
 } from './middlewares/security.middleware.js';
 import adminRouter from './modules/admin/admin.route.js';
+import aiRouter from './modules/ai/ai.route.js';
 import authAccessRouter from './modules/auth/auth.route.js';
 import bookingRouter from './modules/bookings/booking.route.js';
 import coachRouter from './modules/coaches/coach.route.js';
@@ -76,6 +77,7 @@ app.use('/api/v1/bookings', bookingRouter);
 app.use('/api/v1/payments', paymentRouter);
 app.use('/api/v1/tickets', ticketRouter);
 app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/ai', aiRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
