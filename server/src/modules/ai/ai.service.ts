@@ -67,6 +67,12 @@ function mapGeminiError(err: unknown): ApiError {
       'RailBook AI timed out while waiting for a response. Please try again.'
     );
   }
+  if (status === 404) {
+    return new ApiError(
+      502,
+      'Configured Gemini model is unavailable or unsupported. Please check GEMINI_MODEL.'
+    );
+  }
   if (status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg)) {
     return new ApiError(
       429,

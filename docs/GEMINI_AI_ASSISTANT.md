@@ -13,7 +13,7 @@
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | Yes (for AI responses) | — | Google AI Studio Gemini API key. |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Supported Gemini model with function calling. |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Supported Gemini model with function calling. |
 | `GEMINI_TIMEOUT_MS` | No | `20000` | Upstream Gemini request timeout in ms (`1000..60000`). |
 | `GEMINI_MAX_OUTPUT_TOKENS` | No | `1024` | Output token cap per response (`128..4096`). |
 
@@ -21,13 +21,13 @@
 
 ## 3. Local Development Setup
 1. Ensure Node.js `>=22.0.0` is installed (`@google/genai` requires Node 22+).
-2. Add `GEMINI_API_KEY=your_gemini_api_key` and `GEMINI_MODEL=gemini-2.5-flash` to `server/.env`.
+2. Add `GEMINI_API_KEY=your_gemini_api_key` and `GEMINI_MODEL=gemini-3.5-flash-lite` to `server/.env`.
 3. Start the backend (`cd server && npm run dev`) and frontend (`npm run dev`).
 
 ---
 
 ## 4. Render Environment Configuration
-- Add `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash` in **Render Dashboard → Environment**.
+- Add `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` in **Render Dashboard → Environment**.
 - `server/package.json` specifies `"engines": { "node": ">=22.0.0" }`.
 - Do **not** add any Gemini key to Vercel frontend environment variables.
 

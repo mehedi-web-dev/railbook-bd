@@ -59,7 +59,7 @@ npm run start
 
 ### Optional Google Gemini AI Assistant
 - `GEMINI_API_KEY` = `<your-google-ai-studio-api-key>`
-- `GEMINI_MODEL` = `gemini-2.5-flash`
+- `GEMINI_MODEL` = `gemini-3.5-flash-lite`
 
 ### Optional SMTP (Email Notifications)
 - `SMTP_HOST`, `SMTP_PORT` (`587`), `SMTP_SECURE` (`false`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_NAME` (`RailBook BD`), `SMTP_FROM_EMAIL`
