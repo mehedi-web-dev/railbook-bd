@@ -22,6 +22,9 @@ const { createRateLimiter, nosqlSanitize } = await import(
 const { StationModel } = await import('../src/modules/stations/station.model.js');
 const { TrainModel } = await import('../src/modules/trains/train.model.js');
 const { RouteModel } = await import('../src/modules/routes/route.model.js');
+const { renderNotificationEmail } = await import(
+  '../src/modules/notifications/email.templates.js'
+);
 
 let server: Server;
 let baseUrl = '';
@@ -254,5 +257,15 @@ describe('Phase 11 — Security Hardening, Env Validation & Import Audit Tests',
     const body = (await res.json()) as Record<string, unknown>;
     assert.equal('stack' in body, false);
     assert.equal(body.success, false);
+  });
+
+  it('10. escapes HTML special characters in notification email templates', () => {
+    const rendered = renderNotificationEmail('BOOKING_CREATED', 'en', {
+      passengerName: '<script>alert("xss")</script>',
+      bookingReference: 'RB-1',
+      journeyDate: '2026-12-20',
+    });
+    assert.equal(rendered.html.includes('<script>'), false);
+    assert.ok(rendered.html.includes('&lt;script&gt;'));
   });
 });

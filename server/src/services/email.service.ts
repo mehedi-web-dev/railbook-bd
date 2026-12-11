@@ -1,6 +1,14 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
+const escapeHtml = (v: string): string =>
+  v
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export interface EmailSendResult {
   delivered: boolean;
   reason?: 'SMTP_NOT_CONFIGURED' | 'SEND_FAILED';
@@ -114,15 +122,17 @@ class SmtpEmailService implements EmailService {
   ): Promise<EmailSendResult> {
     if (!this.isConfigured()) {
       console.warn(
-        `📧 Verification email skipped for ${input.to}: SMTP credentials are not configured.`
+        '📧 Verification email skipped: SMTP credentials are not configured.'
       );
       return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
     }
 
+    const safeName = escapeHtml(input.userName);
+    const safeUrl = escapeHtml(input.verificationUrl);
     return this.sendTemplatedEmail({
       to: input.to,
       subject: 'RailBook BD — Verify Your Email',
-      html: `<p>Hello ${input.userName},</p><p>Verify your email by opening: <a href="${input.verificationUrl}">Verify Email</a></p>`,
+      html: `<p>Hello ${safeName},</p><p>Verify your email by opening: <a href="${safeUrl}">Verify Email</a></p>`,
       text: `Hello ${input.userName}, verify your email: ${input.verificationUrl}`,
     });
   }
@@ -132,15 +142,17 @@ class SmtpEmailService implements EmailService {
   ): Promise<EmailSendResult> {
     if (!this.isConfigured()) {
       console.warn(
-        `📧 Password reset email skipped for ${input.to}: SMTP credentials are not configured.`
+        '📧 Password reset email skipped: SMTP credentials are not configured.'
       );
       return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
     }
 
+    const safeName = escapeHtml(input.userName);
+    const safeUrl = escapeHtml(input.resetUrl);
     return this.sendTemplatedEmail({
       to: input.to,
       subject: 'RailBook BD — Password Reset Request',
-      html: `<p>Hello ${input.userName},</p><p>Reset your password: <a href="${input.resetUrl}">Reset Password</a></p>`,
+      html: `<p>Hello ${safeName},</p><p>Reset your password: <a href="${safeUrl}">Reset Password</a></p>`,
       text: `Hello ${input.userName}, reset your password: ${input.resetUrl}`,
     });
   }

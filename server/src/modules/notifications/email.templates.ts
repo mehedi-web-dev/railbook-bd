@@ -47,15 +47,32 @@ function wrapHtml(title: string, bodyHtml: string, lang: 'en' | 'bn'): string {
 </html>`;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function renderNotificationEmail(
   type: NotificationType,
   lang: 'en' | 'bn',
   data: EmailTemplateData
 ): RenderedEmailTemplate {
-  const name = data.passengerName || (lang === 'bn' ? 'যাত্রী' : 'Passenger');
-  const ref = data.bookingReference ?? 'N/A';
-  const tkt = data.ticketReference ?? 'N/A';
-  const date = data.journeyDate ?? 'N/A';
+  const rawName = data.passengerName || (lang === 'bn' ? 'যাত্রী' : 'Passenger');
+  const rawRef = data.bookingReference ?? 'N/A';
+  const rawTkt = data.ticketReference ?? 'N/A';
+  const rawDate = data.journeyDate ?? 'N/A';
+
+  const name = escapeHtml(rawName);
+  const ref = escapeHtml(rawRef);
+  const tkt = escapeHtml(rawTkt);
+  const date = escapeHtml(rawDate);
+  const txId = escapeHtml(data.transactionId ?? 'N/A');
+  const trainName = escapeHtml(data.trainName ?? 'N/A');
+  const refundStatus = escapeHtml(data.refundStatus ?? 'UPDATED');
 
   if (lang === 'bn') {
     switch (type) {
@@ -74,40 +91,40 @@ export function renderNotificationEmail(
           subject: `RailBook BD — পেমেন্ট যাচাই সম্পন্ন (${ref})`,
           html: wrapHtml(
             'পেমেন্ট যাচাইকৃত',
-            `<p>প্রিয় ${name},</p><p>আপনার বুকিং <strong>${ref}</strong>-এর পেমেন্ট (${data.transactionId ?? ''}) সার্ভার-সাইডে যাচাই সম্পন্ন হয়েছে।</p>`,
+            `<p>প্রিয় ${name},</p><p>আপনার বুকিং <strong>${ref}</strong>-এর পেমেন্ট (${txId}) সার্ভার-সাইডে যাচাই সম্পন্ন হয়েছে।</p>`,
             'bn'
           ),
-          text: `প্রিয় ${name}, আপনার বুকিং ${ref}-এর পেমেন্ট যাচাই সম্পন্ন হয়েছে।`,
+          text: `প্রিয় ${rawName}, আপনার বুকিং ${rawRef}-এর পেমেন্ট যাচাই সম্পন্ন হয়েছে।`,
         };
       case 'TICKET_ISSUED':
         return {
-          subject: `RailBook BD — ডিজিটাল টিকিট ইস্যু হয়েছে (${tkt})`,
+          subject: `RailBook BD — ডিজিটাল টিকিট ইস্যু হয়েছে (${rawTkt})`,
           html: wrapHtml(
             'ডিজিটাল টিকিট প্রস্তুত',
-            `<p>প্রিয় ${name},</p><p>আপনার ডিজিটাল টিকিট <strong>${tkt}</strong> (বুকিং: ${ref}, ট্রেন: ${data.trainName ?? 'N/A'}, তারিখ: ${date}) ইস্যু করা হয়েছে। আপনার ড্যাশবোর্ড থেকে PDF টিকিট ডাউনলোড করতে পারবেন।</p>`,
+            `<p>প্রিয় ${name},</p><p>আপনার ডিজিটাল টিকিট <strong>${tkt}</strong> (বুকিং: ${ref}, ট্রেন: ${trainName}, তারিখ: ${date}) ইস্যু করা হয়েছে। আপনার ড্যাশবোর্ড থেকে PDF টিকিট ডাউনলোড করতে পারবেন।</p>`,
             'bn'
           ),
-          text: `প্রিয় ${name}, আপনার ডিজিটাল টিকিট ${tkt} (বুকিং: ${ref}, তারিখ: ${date}) ইস্যু হয়েছে।`,
+          text: `প্রিয় ${rawName}, আপনার ডিজিটাল টিকিট ${rawTkt} (বুকিং: ${rawRef}, তারিখ: ${rawDate}) ইস্যু হয়েছে।`,
         };
       case 'BOOKING_CANCELLED':
         return {
-          subject: `RailBook BD — বুকিং বাতিল হয়েছে (${ref})`,
+          subject: `RailBook BD — বুকিং বাতিল হয়েছে (${rawRef})`,
           html: wrapHtml(
             'বুকিং বাতিল',
             `<p>প্রিয় ${name},</p><p>আপনার বুকিং <strong>${ref}</strong> বাতিল করা হয়েছে এবং হোল্ড করা আসনসমূহ মুক্ত করা হয়েছে।</p>`,
             'bn'
           ),
-          text: `প্রিয় ${name}, আপনার বুকিং ${ref} বাতিল করা হয়েছে।`,
+          text: `প্রিয় ${rawName}, আপনার বুকিং ${rawRef} বাতিল করা হয়েছে।`,
         };
       case 'REFUND_UPDATED':
         return {
-          subject: `RailBook BD — রিফান্ড অবস্থা আপডেট (${ref})`,
+          subject: `RailBook BD — রিফান্ড অবস্থা আপডেট (${rawRef})`,
           html: wrapHtml(
             'রিফান্ড সমন্বয় আপডেট',
-            `<p>প্রিয় ${name},</p><p>আপনার বুকিং <strong>${ref}</strong>-এর রিফান্ড/সমন্বয় অবস্থা আপডেট হয়েছে: <strong>${data.refundStatus ?? 'UPDATED'}</strong>।</p>`,
+            `<p>প্রিয় ${name},</p><p>আপনার বুকিং <strong>${ref}</strong>-এর রিফান্ড/সমন্বয় অবস্থা আপডেট হয়েছে: <strong>${refundStatus}</strong>।</p>`,
             'bn'
           ),
-          text: `প্রিয় ${name}, আপনার বুকিং ${ref}-এর রিফান্ড অবস্থা আপডেট হয়েছে: ${data.refundStatus ?? 'UPDATED'}।`,
+          text: `প্রিয় ${rawName}, আপনার বুকিং ${rawRef}-এর রিফান্ড অবস্থা আপডেট হয়েছে: ${data.refundStatus ?? 'UPDATED'}।`,
         };
     }
   }
@@ -125,43 +142,43 @@ export function renderNotificationEmail(
       };
     case 'PAYMENT_VERIFIED':
       return {
-        subject: `RailBook BD — Payment Verified (${ref})`,
+        subject: `RailBook BD — Payment Verified (${rawRef})`,
         html: wrapHtml(
           'Payment Verified',
-          `<p>Dear ${name},</p><p>Your payment (${data.transactionId ?? 'N/A'}) for booking <strong>${ref}</strong> has been verified server-side.</p>`,
+          `<p>Dear ${name},</p><p>Your payment (${txId}) for booking <strong>${ref}</strong> has been verified server-side.</p>`,
           'en'
         ),
-        text: `Dear ${name}, your payment for booking ${ref} has been verified.`,
+        text: `Dear ${rawName}, your payment for booking ${rawRef} has been verified.`,
       };
     case 'TICKET_ISSUED':
       return {
-        subject: `RailBook BD — Digital Ticket Issued (${tkt})`,
+        subject: `RailBook BD — Digital Ticket Issued (${rawTkt})`,
         html: wrapHtml(
           'Digital Ticket Issued',
-          `<p>Dear ${name},</p><p>Your digital ticket <strong>${tkt}</strong> for booking <strong>${ref}</strong> (${data.trainName ?? 'Train'}, ${date}) has been issued. You can download the PDF ticket from your dashboard.</p>`,
+          `<p>Dear ${name},</p><p>Your digital ticket <strong>${tkt}</strong> for booking <strong>${ref}</strong> (${trainName}, ${date}) has been issued. You can download the PDF ticket from your dashboard.</p>`,
           'en'
         ),
-        text: `Dear ${name}, your digital ticket ${tkt} for booking ${ref} (${date}) has been issued.`,
+        text: `Dear ${rawName}, your digital ticket ${rawTkt} for booking ${rawRef} (${rawDate}) has been issued.`,
       };
     case 'BOOKING_CANCELLED':
       return {
-        subject: `RailBook BD — Booking Cancelled (${ref})`,
+        subject: `RailBook BD — Booking Cancelled (${rawRef})`,
         html: wrapHtml(
           'Booking Cancelled',
           `<p>Dear ${name},</p><p>Your booking <strong>${ref}</strong> has been cancelled and held seats have been released.</p>`,
           'en'
         ),
-        text: `Dear ${name}, your booking ${ref} has been cancelled.`,
+        text: `Dear ${rawName}, your booking ${rawRef} has been cancelled.`,
       };
     case 'REFUND_UPDATED':
       return {
-        subject: `RailBook BD — Refund Status Updated (${ref})`,
+        subject: `RailBook BD — Refund Status Updated (${rawRef})`,
         html: wrapHtml(
           'Refund Status Updated',
-          `<p>Dear ${name},</p><p>The refund/reconciliation status for booking <strong>${ref}</strong> has been updated to: <strong>${data.refundStatus ?? 'UPDATED'}</strong>.</p>`,
+          `<p>Dear ${name},</p><p>The refund/reconciliation status for booking <strong>${ref}</strong> has been updated to: <strong>${refundStatus}</strong>.</p>`,
           'en'
         ),
-        text: `Dear ${name}, refund status for booking ${ref} is now: ${data.refundStatus ?? 'UPDATED'}.`,
+        text: `Dear ${rawName}, refund status for booking ${rawRef} is now: ${data.refundStatus ?? 'UPDATED'}.`,
       };
   }
 }
