@@ -274,6 +274,174 @@ describe('Phase 15 — RailBook AI Gemini Backend Tests', () => {
     assert.ok(body.data.reply.includes('702'));
   });
 
+  it('8b. preserves candidate content (thoughtSignature) and call id across tool rounds', async () => {
+    mock.method(StationModel, 'findOne', () => ({
+      select: () => ({
+        lean: async () => ({ _id: '507f1f77bcf86cd799439011' }),
+      }),
+    }));
+    mock.method(searchService, 'searchTrains', async () => ({
+      items: [],
+      pagination: { total: 0, page: 1, limit: 5, totalPages: 0 },
+    }));
+
+    let capturedRound2Contents: unknown[] = [];
+    setGeminiClientForTest({
+      models: {
+        generateContent: async ({ contents }) => {
+          if (contents.length === 1) {
+            return {
+              candidates: [
+                {
+                  content: {
+                    role: 'model',
+                    parts: [
+                      {
+                        functionCall: {
+                          id: 'call_sig_1',
+                          name: 'search_trains',
+                          args: {
+                            originStation: 'dhaka',
+                            destinationStation: 'ctg',
+                          },
+                        },
+                        thoughtSignature: 'sig_abc123',
+                      } as unknown as Record<string, unknown>,
+                    ],
+                  },
+                },
+              ],
+              functionCalls: [
+                {
+                  id: 'call_sig_1',
+                  name: 'search_trains',
+                  args: {
+                    originStation: 'dhaka',
+                    destinationStation: 'ctg',
+                  },
+                },
+              ],
+            };
+          }
+          capturedRound2Contents = contents;
+          return {
+            text: 'No trains found for today, and verified fare data is unavailable.',
+          };
+        },
+      },
+    });
+
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'ami dhaka theke ctg te jete cai ticket koto tk hove',
+      }),
+    });
+
+    assert.equal(res.status, 200);
+    const modelTurn = capturedRound2Contents[1] as {
+      parts: Array<{ thoughtSignature?: string }>;
+    };
+    const userToolTurn = capturedRound2Contents[2] as {
+      parts: Array<{ functionResponse?: { id?: string; name?: string } }>;
+    };
+    assert.equal(modelTurn.parts[0]?.thoughtSignature, 'sig_abc123');
+    assert.equal(userToolTurn.parts[0]?.functionResponse?.id, 'call_sig_1');
+  });
+
+  it('8c. resolves Banglish alias "ctg" to CGP and defaults omitted journeyDate', async () => {
+    const queries: unknown[] = [];
+    mock.method(StationModel, 'findOne', (q: unknown) => {
+      queries.push(q);
+      return {
+        select: () => ({
+          lean: async () => ({
+            _id:
+              queries.length === 1
+                ? '507f1f77bcf86cd799439011'
+                : '507f1f77bcf86cd799439012',
+          }),
+        }),
+      };
+    });
+
+    let searchedDate = '';
+    mock.method(
+      searchService,
+      'searchTrains',
+      async (params: { date: string }) => {
+        searchedDate = params.date;
+        return {
+          items: [],
+          pagination: { total: 0, page: 1, limit: 5, totalPages: 0 },
+        };
+      }
+    );
+
+    const out = await executeAiTool(
+      'search_trains',
+      { originStation: 'dhaka', destinationStation: 'ctg' },
+      {}
+    );
+
+    assert.equal(out.ok, true);
+    assert.match(searchedDate, /^\d{4}-\d{2}-\d{2}$/);
+    const serialized = JSON.stringify(queries);
+    assert.ok(serialized.includes('"CGP"'));
+    assert.ok(serialized.includes('"DA"'));
+  });
+
+  it('8d. handles railway search tool exception gracefully without crashing chat', async () => {
+    mock.method(StationModel, 'findOne', () => ({
+      select: () => ({
+        lean: async () => {
+          throw new Error('MongoDB transient failure');
+        },
+      }),
+    }));
+
+    let toolErrorSeen = false;
+    setGeminiClientForTest({
+      models: {
+        generateContent: async ({ contents }) => {
+          if (contents.length === 1) {
+            return {
+              functionCalls: [
+                {
+                  name: 'search_trains',
+                  args: {
+                    originStation: 'Dhaka',
+                    destinationStation: 'Chattogram',
+                  },
+                },
+              ],
+            };
+          }
+          const toolTurn = contents[2] as {
+            parts: Array<{
+              functionResponse?: { response?: { ok?: boolean; error?: string } };
+            }>;
+          };
+          toolErrorSeen =
+            toolTurn.parts[0]?.functionResponse?.response?.ok === false;
+          return {
+            text: 'Railway schedule data is temporarily unavailable. Please try again later.',
+          };
+        },
+      },
+    });
+
+    const res = await fetch(`${baseUrl}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Dhaka to Chattogram trains?' }),
+    });
+
+    assert.equal(res.status, 200);
+    assert.equal(toolErrorSeen, true);
+  });
+
   it('9. enforces rate limiting on /api/v1/ai/chat after 20 requests', async () => {
     setGeminiClientForTest({
       models: {

@@ -18,7 +18,11 @@ export interface GeminiClientLike {
       config?: Record<string, unknown>;
     }) => Promise<{
       text?: string;
+      candidates?: Array<{
+        content?: Content;
+      }>;
       functionCalls?: Array<{
+        id?: string;
         name?: string;
         args?: Record<string, unknown>;
       }>;
@@ -61,10 +65,28 @@ function mapGeminiError(err: unknown): ApiError {
       ? Number((err as { status?: unknown }).status)
       : 0;
 
+  if (env.NODE_ENV !== 'test') {
+    const safeMsg = msg.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_KEY]');
+    console.error(
+      JSON.stringify({
+        event: 'ai_chat_error',
+        name: err instanceof Error ? err.name : 'UnknownError',
+        status: status || undefined,
+        message: safeMsg.slice(0, 500),
+      })
+    );
+  }
+
   if (err instanceof Error && err.name === 'AbortError') {
     return new ApiError(
       504,
       'RailBook AI timed out while waiting for a response. Please try again.'
+    );
+  }
+  if (status === 401 || status === 403 || /API_KEY_INVALID/i.test(msg)) {
+    return new ApiError(
+      503,
+      'RailBook AI is currently unavailable due to an invalid or unauthorized provider configuration.'
     );
   }
   if (status === 404) {
@@ -153,21 +175,49 @@ export const aiService = {
           };
         }
 
-        const modelParts = calls.map((call) => ({
-          functionCall: {
-            name: call.name ?? 'unknown',
-            args: call.args ?? {},
-          },
-        }));
-        contents.push({ role: 'model', parts: modelParts });
+        // Preserve the model's exact candidate content (including thoughtSignature
+        // and thought parts required by Gemini 3.x tool calling).
+        const candidateContent = response.candidates?.[0]?.content;
+        if (candidateContent) {
+          contents.push(candidateContent);
+        } else {
+          const modelParts = calls.map((call) => ({
+            functionCall: {
+              ...(call.id ? { id: call.id } : {}),
+              name: call.name ?? 'unknown',
+              args: call.args ?? {},
+            },
+          }));
+          contents.push({ role: 'model', parts: modelParts });
+        }
 
         const responseParts = [];
         for (const call of calls) {
           const toolName = call.name ?? 'unknown';
           toolsUsed.push(toolName);
-          const result = await executeAiTool(toolName, call.args ?? {}, context);
+          let result: Record<string, unknown>;
+          try {
+            result = await executeAiTool(toolName, call.args ?? {}, context);
+          } catch (toolErr) {
+            if (env.NODE_ENV !== 'test') {
+              console.error(
+                JSON.stringify({
+                  event: 'ai_tool_error',
+                  toolName,
+                  message:
+                    toolErr instanceof Error ? toolErr.message : 'Tool failed',
+                })
+              );
+            }
+            result = {
+              ok: false,
+              error:
+                'Railway data is temporarily unavailable. Please advise the user politely without inventing schedules or fares.',
+            };
+          }
           responseParts.push({
             functionResponse: {
+              ...(call.id ? { id: call.id } : {}),
               name: toolName,
               response: result,
             },

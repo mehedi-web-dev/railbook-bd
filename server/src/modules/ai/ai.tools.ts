@@ -1,6 +1,10 @@
 import { Type, type FunctionDeclaration } from '@google/genai';
 import { z } from 'zod';
-import { isPastDhakaDate, isValidCalendarDate } from '../../utils/date.js';
+import {
+  getTodayDhakaDateString,
+  isPastDhakaDate,
+  isValidCalendarDate,
+} from '../../utils/date.js';
 import { escapeRegex } from '../../utils/pagination.js';
 import { bookingService } from '../bookings/booking.service.js';
 import { searchService } from '../search/search.service.js';
@@ -28,14 +32,15 @@ export const AI_TOOL_DECLARATIONS: FunctionDeclaration[] = [
         },
         journeyDate: {
           type: Type.STRING,
-          description: 'Journey date in YYYY-MM-DD format (Asia/Dhaka)',
+          description:
+            'Optional journey date in YYYY-MM-DD format (Asia/Dhaka). Defaults to today if not specified.',
         },
         passengerCount: {
           type: Type.INTEGER,
           description: 'Number of passengers (1 to 4)',
         },
       },
-      required: ['originStation', 'destinationStation', 'journeyDate'],
+      required: ['originStation', 'destinationStation'],
     },
   },
   {
@@ -119,6 +124,8 @@ const searchTrainsArgsSchema = z.object({
   journeyDate: z
     .string()
     .trim()
+    .optional()
+    .transform((d) => (d && d.length > 0 ? d : getTodayDhakaDateString()))
     .refine(isValidCalendarDate, 'Date must be YYYY-MM-DD')
     .refine((d) => !isPastDhakaDate(d), 'Journey date cannot be in the past'),
   passengerCount: z.coerce.number().int().min(1).max(4).optional().default(1),
@@ -142,12 +149,36 @@ const ticketInfoArgsSchema = z.object({
   ticketReference: z.string().trim().min(4).max(64),
 });
 
+const STATION_ALIAS_CODES: Record<string, string> = {
+  dhk: 'DA',
+  dhaka: 'DA',
+  kamalapur: 'DA',
+  ctg: 'CGP',
+  chittagong: 'CGP',
+  chattogram: 'CGP',
+  cox: 'CXB',
+  "cox's bazar": 'CXB',
+  'coxs bazar': 'CXB',
+  syl: 'SYL',
+  sylhet: 'SYL',
+  raj: 'RAJ',
+  rajshahi: 'RAJ',
+  khl: 'KHL',
+  khulna: 'KHL',
+  com: 'COM',
+  cumilla: 'COM',
+  comilla: 'COM',
+};
+
 async function resolveActiveStationId(term: string): Promise<string | null> {
-  const safe = new RegExp(escapeRegex(term.trim()), 'i');
+  const trimmed = term.trim();
+  const aliasCode = STATION_ALIAS_CODES[trimmed.toLowerCase()];
+  const candidateCode = (aliasCode ?? trimmed).toUpperCase();
+  const safe = new RegExp(escapeRegex(trimmed), 'i');
   const station = await StationModel.findOne({
     isActive: true,
     $or: [
-      { code: term.trim().toUpperCase() },
+      { code: candidateCode },
       { name: safe },
       { nameBn: safe },
     ],
