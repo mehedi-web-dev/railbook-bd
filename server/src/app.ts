@@ -18,6 +18,7 @@ import aiRouter from './modules/ai/ai.route.js';
 import authAccessRouter from './modules/auth/auth.route.js';
 import bookingRouter from './modules/bookings/booking.route.js';
 import coachRouter from './modules/coaches/coach.route.js';
+import fareRouter from './modules/fares/fare.route.js';
 import healthRouter from './modules/health/health.route.js';
 import paymentRouter from './modules/payment/payment.route.js';
 import routeRouter from './modules/routes/route.route.js';
@@ -76,6 +77,7 @@ app.use('/api/v1/seats', seatRouter);
 app.use('/api/v1/bookings', bookingRouter);
 app.use('/api/v1/payments', paymentRouter);
 app.use('/api/v1/tickets', ticketRouter);
+app.use('/api/v1/admin/fares', fareRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/ai', aiRouter);
 

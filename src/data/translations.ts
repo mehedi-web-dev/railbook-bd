@@ -309,6 +309,7 @@ export interface TranslationContent {
       seats: string;
       bookings: string;
       tickets: string;
+      fares: string;
       payments: string;
       reconciliation: string;
       users: string;
@@ -373,6 +374,20 @@ export interface TranslationContent {
     retryLabel: string;
     clearLabel: string;
     authRequiredHint: string;
+  };
+  fares: {
+    title: string;
+    subtitle: string;
+    createDraft: string;
+    editDraft: string;
+    submitReview: string;
+    approve: string;
+    reject: string;
+    expire: string;
+    newVersion: string;
+    viewHistory: string;
+    sourceEvidence: string;
+    noFares: string;
   };
 }
 
@@ -768,6 +783,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         seats: "Seats",
         bookings: "Bookings",
         tickets: "Tickets",
+        fares: "Fares",
         payments: "Payments",
         reconciliation: "Reconciliation",
         users: "Users",
@@ -839,6 +855,21 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       retryLabel: "Retry",
       clearLabel: "Clear chat",
       authRequiredHint: "Sign in to check personal bookings and tickets.",
+    },
+    fares: {
+      title: "Official Fare Management",
+      subtitle:
+        "Manage draft, review, and verified official Bangladesh Railway fares with source provenance.",
+      createDraft: "Create Draft Fare",
+      editDraft: "Edit Draft",
+      submitReview: "Submit for Review",
+      approve: "Approve & Verify",
+      reject: "Reject",
+      expire: "Mark Expired",
+      newVersion: "New Version",
+      viewHistory: "History",
+      sourceEvidence: "Source Evidence",
+      noFares: "No fare records configured yet.",
     },
   },
   bn: {
@@ -1233,6 +1264,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         seats: "আসন",
         bookings: "বুকিং",
         tickets: "টিকিট",
+        fares: "ভাড়া",
         payments: "পেমেন্ট",
         reconciliation: "সমন্বয়",
         users: "ব্যবহারকারী",
@@ -1304,6 +1336,21 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       retryLabel: "আবার চেষ্টা করুন",
       clearLabel: "চ্যাট মুছুন",
       authRequiredHint: "ব্যক্তিগত বুকিং ও টিকিট দেখতে লগইন করুন।",
+    },
+    fares: {
+      title: "অফিশিয়াল ভাড়া ব্যবস্থাপনা",
+      subtitle:
+        "উৎস প্রমাণসহ খসড়া, পর্যালোচনা ও যাচাইকৃত বাংলাদেশ রেলওয়ের ভাড়া পরিচালনা করুন।",
+      createDraft: "খসড়া ভাড়া তৈরি করুন",
+      editDraft: "খসড়া সম্পাদনা",
+      submitReview: "পর্যালোচনায় পাঠান",
+      approve: "অনুমোদন ও যাচাই",
+      reject: "প্রত্যাখ্যান",
+      expire: "মেয়াদোত্তীর্ণ করুন",
+      newVersion: "নতুন সংস্করণ",
+      viewHistory: "ইতিহাস",
+      sourceEvidence: "উৎস প্রমাণ",
+      noFares: "এখনো কোনো ভাড়ার রেকর্ড তৈরি করা হয়নি।",
     },
   },
 };

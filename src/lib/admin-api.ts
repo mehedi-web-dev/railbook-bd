@@ -615,3 +615,136 @@ export async function adminListTicketsApi(params: {
     pagination: PaginationMeta;
   }>(`/api/v1/admin/tickets?${qs.toString()}`);
 }
+
+export type FareVerificationStatus =
+  | "DRAFT"
+  | "PENDING_REVIEW"
+  | "VERIFIED"
+  | "REJECTED"
+  | "EXPIRED";
+
+export interface AdminFareItem {
+  _id: string;
+  originStation: { _id: string; name: string; nameBn: string; code: string };
+  destinationStation: {
+    _id: string;
+    name: string;
+    nameBn: string;
+    code: string;
+  };
+  train?: {
+    _id: string;
+    name: string;
+    nameBn: string;
+    trainNumber: string;
+  } | null;
+  trainType?: string | null;
+  coachClass: string;
+  baseFare: number;
+  vat: number;
+  serviceCharge: number;
+  totalFare: number;
+  currency: "BDT";
+  effectiveFrom: string;
+  effectiveUntil: string | null;
+  sourceDocumentTitle: string;
+  sourceUrl: string;
+  sourcePublicationDate: string | null;
+  retrievedDate: string;
+  verificationStatus: FareVerificationStatus;
+  dataSource: "official_verified" | "demo";
+  version: number;
+  createdBy: string;
+  submittedBy: string | null;
+  reviewedBy: string | null;
+  verifiedAt: string | null;
+  rejectionReason: string | null;
+  history: Array<{
+    action: string;
+    actorId: string;
+    actorEmail?: string;
+    note?: string;
+    previousStatus?: FareVerificationStatus;
+    newStatus: FareVerificationStatus;
+    timestamp: string;
+  }>;
+  createdAt: string;
+}
+
+export async function adminListFaresApi(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  verificationStatus?: string;
+  coachClass?: string;
+}): Promise<AdminListResponse<AdminFareItem>> {
+  const qs = new URLSearchParams({
+    page: String(params.page ?? 1),
+    limit: String(params.limit ?? 20),
+    ...(params.search ? { search: params.search } : {}),
+    ...(params.verificationStatus
+      ? { verificationStatus: params.verificationStatus }
+      : {}),
+    ...(params.coachClass ? { coachClass: params.coachClass } : {}),
+  });
+  return adminFetch<AdminListResponse<AdminFareItem>>(
+    `/api/v1/admin/fares?${qs.toString()}`
+  );
+}
+
+export async function adminCreateFareApi(
+  payload: Record<string, unknown>
+): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>("/api/v1/admin/fares", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateDraftFareApi(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminSubmitFareApi(id: string): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}/submit`, {
+    method: "POST",
+  });
+}
+
+export async function adminApproveFareApi(id: string): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}/approve`, {
+    method: "POST",
+  });
+}
+
+export async function adminRejectFareApi(
+  id: string,
+  reason: string
+): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function adminExpireFareApi(id: string): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}/expire`, {
+    method: "POST",
+  });
+}
+
+export async function adminCreateFareVersionApi(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<AdminFareItem> {
+  return adminFetch<AdminFareItem>(`/api/v1/admin/fares/${id}/new-version`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

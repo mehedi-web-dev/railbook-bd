@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { buildPaginationMeta, parsePagination } from '../../utils/pagination.js';
 import { BookingModel } from '../bookings/booking.model.js';
+import { FareModel } from '../fares/fare.model.js';
 import { notificationService } from '../notifications/notification.service.js';
 import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
 import { ticketService } from '../tickets/ticket.service.js';
@@ -98,6 +99,32 @@ export const paymentService = {
         400,
         'PAYMENT_BLOCKED: Verified fare configuration is unavailable.'
       );
+    }
+
+    if (
+      booking.fareBreakdown.effectiveUntil &&
+      new Date(booking.fareBreakdown.effectiveUntil) <= now
+    ) {
+      throw new ApiError(
+        400,
+        'PAYMENT_BLOCKED: Referenced fare has expired.'
+      );
+    }
+
+    if (booking.fareBreakdown.fareId) {
+      const fareRecord = await FareModel.findById(booking.fareBreakdown.fareId)
+        .select('verificationStatus effectiveUntil')
+        .lean();
+      if (
+        !fareRecord ||
+        fareRecord.verificationStatus !== 'VERIFIED' ||
+        (fareRecord.effectiveUntil && fareRecord.effectiveUntil <= now)
+      ) {
+        throw new ApiError(
+          400,
+          'PAYMENT_BLOCKED: Referenced fare is expired or no longer verified.'
+        );
+      }
     }
 
     if (!sslcommerzGateway.isConfigured()) {

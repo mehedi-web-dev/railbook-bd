@@ -7,6 +7,7 @@ import {
 } from '../../utils/date.js';
 import { buildPaginationMeta, parsePagination } from '../../utils/pagination.js';
 import { CoachModel } from '../coaches/coach.model.js';
+import { fareService } from '../fares/fare.service.js';
 import { notificationService } from '../notifications/notification.service.js';
 import { ScheduleModel } from '../schedules/schedule.model.js';
 import { SeatReservationModel } from '../seat-reservations/seatReservation.model.js';
@@ -230,6 +231,39 @@ export const bookingService = {
           );
         }
 
+        const verifiedFare = await fareService
+          .findActiveVerifiedFare({
+            originStation: schedule.departureStation,
+            destinationStation: schedule.arrivalStation,
+            trainId: train._id,
+            trainType: train.trainType,
+            coachClass: coach.coachClass,
+          })
+          .catch(() => null);
+
+        const count = bookingPassengers.length;
+        const fareBreakdown = verifiedFare
+          ? {
+              baseFare: verifiedFare.baseFare * count,
+              vat: verifiedFare.vat * count,
+              serviceCharge: verifiedFare.serviceCharge * count,
+              fareStatus: 'VERIFIED' as const,
+              fareId: verifiedFare._id,
+              fareVersion: verifiedFare.version,
+              sourceDocumentTitle: verifiedFare.sourceDocumentTitle,
+              sourceUrl: verifiedFare.sourceUrl,
+              verifiedAt: verifiedFare.verifiedAt,
+              effectiveUntil: verifiedFare.effectiveUntil,
+            }
+          : {
+              baseFare: null,
+              vat: null,
+              serviceCharge: null,
+              fareStatus: 'UNAVAILABLE' as const,
+            };
+
+        const totalAmount = verifiedFare ? verifiedFare.totalFare * count : null;
+
         const [bookingDoc] = await BookingModel.create(
           [
             {
@@ -244,15 +278,10 @@ export const bookingService = {
               arrivalStation: schedule.arrivalStation,
               selectedSeats: input.selectedSeats,
               passengers: bookingPassengers,
-              passengerCount: bookingPassengers.length,
+              passengerCount: count,
               coachClass: coach.coachClass,
-              fareBreakdown: {
-                baseFare: null,
-                vat: null,
-                serviceCharge: null,
-                fareStatus: 'UNAVAILABLE',
-              },
-              totalAmount: null,
+              fareBreakdown,
+              totalAmount,
               bookingStatus: 'PENDING_PAYMENT',
               paymentStatus: 'UNPAID',
               expiresAt,

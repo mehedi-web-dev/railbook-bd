@@ -8,6 +8,7 @@ import {
 } from '../../constants/railway.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { auditLogService } from '../audit-logs/auditLog.service.js';
+import { FareModel } from '../fares/fare.model.js';
 import { RouteModel } from '../routes/route.model.js';
 import { ScheduleModel } from '../schedules/schedule.model.js';
 import { StationModel } from '../stations/station.model.js';
@@ -60,6 +61,19 @@ const importScheduleSchema = z.object({
   operatingDays: z.array(z.enum(OPERATING_DAYS)).min(1),
 });
 
+const importFareSchema = z.object({
+  originCode: z.string().trim().min(2).max(10).toUpperCase(),
+  destinationCode: z.string().trim().min(2).max(10).toUpperCase(),
+  trainNumber: z.string().trim().min(1).max(20).optional(),
+  trainType: z.enum(TRAIN_TYPES).optional(),
+  coachClass: z.enum(COACH_CLASSES),
+  baseFare: z.coerce.number().positive(),
+  vat: z.coerce.number().min(0).default(0),
+  serviceCharge: z.coerce.number().min(0).default(0),
+  effectiveFrom: z.coerce.date(),
+  effectiveUntil: z.coerce.date().nullable().optional(),
+});
+
 export const adminDataImportSchema = z.object({
   body: z.object({
     provenance: provenanceSchema,
@@ -68,10 +82,16 @@ export const adminDataImportSchema = z.object({
     trains: z.array(importTrainSchema).default([]),
     routes: z.array(importRouteSchema).default([]),
     schedules: z.array(importScheduleSchema).default([]),
+    fares: z.array(importFareSchema).default([]),
   }),
 });
 
-export type AdminDataImportInput = z.infer<typeof adminDataImportSchema>['body'];
+export type AdminDataImportInput = Omit<
+  z.infer<typeof adminDataImportSchema>['body'],
+  'fares'
+> & {
+  fares?: z.infer<typeof importFareSchema>[];
+};
 
 export interface ImportPreviewReport {
   canApply: boolean;
@@ -87,6 +107,7 @@ export interface ImportPreviewReport {
     trains: number;
     routes: number;
     schedules: number;
+    fares?: number;
   };
 }
 
@@ -183,6 +204,30 @@ export const adminImportService = {
       }
     }
 
+    const fareKeys = new Set<string>();
+    for (const f of input.fares ?? []) {
+      if (!allStationCodes.has(f.originCode)) {
+        errors.push(`Fare references unknown origin station ${f.originCode}`);
+      }
+      if (!allStationCodes.has(f.destinationCode)) {
+        errors.push(`Fare references unknown destination station ${f.destinationCode}`);
+      }
+      if (f.originCode === f.destinationCode) {
+        errors.push(`Fare has identical origin and destination (${f.originCode})`);
+      }
+      if (f.trainNumber && !allTrainNumbers.has(f.trainNumber)) {
+        errors.push(`Fare references unknown trainNumber ${f.trainNumber}`);
+      }
+      if (f.effectiveUntil && f.effectiveUntil <= f.effectiveFrom) {
+        errors.push(`Fare for ${f.originCode}->${f.destinationCode} has effectiveUntil <= effectiveFrom`);
+      }
+      const key = `${f.originCode}:${f.destinationCode}:${f.coachClass}:${f.trainNumber ?? ''}:${f.effectiveFrom.toISOString()}`;
+      if (fareKeys.has(key)) {
+        errors.push(`Duplicate fare in import payload: ${f.originCode}->${f.destinationCode} (${f.coachClass})`);
+      }
+      fareKeys.add(key);
+    }
+
     const hasDuplicates =
       dupStations.size > 0 || dupTrains.size > 0 || dupRoutes.size > 0;
 
@@ -200,6 +245,9 @@ export const adminImportService = {
         trains: input.trains.length,
         routes: input.routes.length,
         schedules: input.schedules.length,
+        ...(input.fares && input.fares.length > 0
+          ? { fares: input.fares.length }
+          : {}),
       },
     };
   },
@@ -315,6 +363,46 @@ export const adminImportService = {
         },
         { upsert: true, new: true }
       );
+    }
+
+    // Imported fares always enter as DRAFT (never auto-approved)
+    for (const f of input.fares ?? []) {
+      const originStation = stationMap.get(f.originCode);
+      const destinationStation = stationMap.get(f.destinationCode);
+      const train = f.trainNumber ? trainMap.get(f.trainNumber) ?? null : null;
+      if (!originStation || !destinationStation) continue;
+      const totalFare = f.baseFare + f.vat + f.serviceCharge;
+      await FareModel.create({
+        originStation,
+        destinationStation,
+        train,
+        trainType: f.trainType ?? null,
+        coachClass: f.coachClass,
+        baseFare: f.baseFare,
+        vat: f.vat,
+        serviceCharge: f.serviceCharge,
+        totalFare,
+        currency: 'BDT',
+        effectiveFrom: f.effectiveFrom,
+        effectiveUntil: f.effectiveUntil ?? null,
+        sourceDocumentTitle: input.provenance.sourceName,
+        sourceUrl: input.provenance.sourceReference,
+        sourcePublicationDate: input.provenance.verificationDate,
+        retrievedDate: input.provenance.verificationDate,
+        verificationStatus: 'DRAFT',
+        dataSource: input.provenance.dataStatus,
+        version: 1,
+        createdBy: adminUserId,
+        history: [
+          {
+            action: 'IMPORTED_DRAFT',
+            actorId: adminUserId,
+            actorEmail: adminEmail,
+            newStatus: 'DRAFT',
+            timestamp: new Date(),
+          },
+        ],
+      });
     }
 
     await auditLogService.record({

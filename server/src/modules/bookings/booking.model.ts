@@ -36,6 +36,12 @@ export interface IFareBreakdown {
   vat: number | null;
   serviceCharge: number | null;
   fareStatus: 'UNAVAILABLE' | 'VERIFIED';
+  fareId?: Types.ObjectId | null;
+  fareVersion?: number | null;
+  sourceDocumentTitle?: string | null;
+  sourceUrl?: string | null;
+  verifiedAt?: Date | null;
+  effectiveUntil?: Date | null;
 }
 
 export interface IBooking {
@@ -96,6 +102,12 @@ const fareBreakdownSchema = new Schema<IFareBreakdown>(
       enum: ['UNAVAILABLE', 'VERIFIED'],
       default: 'UNAVAILABLE',
     },
+    fareId: { type: Schema.Types.ObjectId, ref: 'Fare', default: null },
+    fareVersion: { type: Number, default: null },
+    sourceDocumentTitle: { type: String, default: null },
+    sourceUrl: { type: String, default: null },
+    verifiedAt: { type: Date, default: null },
+    effectiveUntil: { type: Date, default: null },
   },
   { _id: false }
 );

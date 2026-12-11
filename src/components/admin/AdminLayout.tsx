@@ -13,6 +13,7 @@ import {
   Armchair,
   TicketCheck,
   Ticket,
+  Banknote,
   CreditCard,
   AlertTriangle,
   Users,
@@ -45,6 +46,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: "/admin/seats", label: t.admin.nav.seats, icon: Armchair },
     { href: "/admin/bookings", label: t.admin.nav.bookings, icon: TicketCheck },
     { href: "/admin/tickets", label: t.admin.nav.tickets, icon: Ticket },
+    { href: "/admin/fares", label: t.admin.nav.fares, icon: Banknote },
     { href: "/admin/payments", label: t.admin.nav.payments, icon: CreditCard },
     {
       href: "/admin/payment-reconciliation",
