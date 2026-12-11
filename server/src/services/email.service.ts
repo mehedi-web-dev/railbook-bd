@@ -28,6 +28,7 @@ export interface TemplatedEmailInput {
 
 export interface EmailService {
   isConfigured(): boolean;
+  verifyConnection(): Promise<{ verified: boolean; reason?: string }>;
   sendVerificationEmail(
     input: VerificationEmailInput
   ): Promise<EmailSendResult>;
@@ -49,11 +50,31 @@ class SmtpEmailService implements EmailService {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT ?? 587,
       secure: Boolean(env.SMTP_SECURE),
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+      tls: { minVersion: 'TLSv1.2' },
       auth: {
         user: env.SMTP_USER,
         pass,
       },
     });
+  }
+
+  async verifyConnection(): Promise<{ verified: boolean; reason?: string }> {
+    if (!this.isConfigured()) {
+      return { verified: false, reason: 'SMTP_NOT_CONFIGURED' };
+    }
+    try {
+      const transporter = this.createTransport();
+      await transporter.verify();
+      return { verified: true };
+    } catch (err) {
+      return {
+        verified: false,
+        reason: err instanceof Error ? err.message : 'SMTP verification failed',
+      };
+    }
   }
 
   private getFromAddress(): string {

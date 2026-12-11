@@ -87,6 +87,7 @@ export const sslcommerzGateway = {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
+        signal: AbortSignal.timeout(15_000),
       }
     );
 
@@ -114,7 +115,8 @@ export const sslcommerzGateway = {
     });
 
     const response = await fetch(
-      `${getGatewayBaseUrl()}/validator/api/validationserverAPI.php?${qs.toString()}`
+      `${getGatewayBaseUrl()}/validator/api/validationserverAPI.php?${qs.toString()}`,
+      { signal: AbortSignal.timeout(15_000) }
     );
 
     if (!response.ok) {

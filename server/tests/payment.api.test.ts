@@ -234,6 +234,9 @@ describe('RailBook BD — Phase 08 SSLCommerz Payment Integration Tests', () => 
       })
     );
     mock.method(SeatReservationModel, 'countDocuments', async () => 1);
+    mock.method(PaymentTransactionModel, 'findOne', () => ({
+      select: () => ({ lean: async () => null }),
+    }));
     mock.method(PaymentTransactionModel, 'create', async (doc: Record<string, unknown>) => ({
       _id: 'tx-id-1',
       ...doc,

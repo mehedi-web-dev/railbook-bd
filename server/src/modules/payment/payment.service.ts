@@ -113,18 +113,35 @@ export const paymentService = {
 
     if (booking.fareBreakdown.fareId) {
       const fareRecord = await FareModel.findById(booking.fareBreakdown.fareId)
-        .select('verificationStatus effectiveUntil')
+        .select('verificationStatus dataSource version totalFare effectiveUntil')
         .lean();
       if (
         !fareRecord ||
         fareRecord.verificationStatus !== 'VERIFIED' ||
-        (fareRecord.effectiveUntil && fareRecord.effectiveUntil <= now)
+        fareRecord.dataSource !== 'official_verified' ||
+        (fareRecord.effectiveUntil && fareRecord.effectiveUntil <= now) ||
+        (typeof booking.fareBreakdown.fareVersion === 'number' &&
+          fareRecord.version !== booking.fareBreakdown.fareVersion) ||
+        fareRecord.totalFare * booking.passengerCount !== booking.totalAmount
       ) {
         throw new ApiError(
           400,
-          'PAYMENT_BLOCKED: Referenced fare is expired or no longer verified.'
+          'PAYMENT_BLOCKED: Referenced fare is expired, modified, or no longer verified.'
         );
       }
+    }
+
+    const alreadyPaidTx = await PaymentTransactionModel.findOne({
+      booking: booking._id,
+      paymentStatus: { $in: ['PAID', 'REFUND_REQUIRED'] },
+    })
+      .select('transactionId')
+      .lean();
+    if (alreadyPaidTx) {
+      throw new ApiError(
+        409,
+        'Payment has already been completed for this booking'
+      );
     }
 
     if (!sslcommerzGateway.isConfigured()) {
