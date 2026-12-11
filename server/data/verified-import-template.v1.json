@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "status": "TEMPLATE_UNVERIFIED_DO_NOT_APPLY_AS_OFFICIAL",
+  "provenance": {
+    "sourceName": "Bangladesh Railway Official Portal (Pending Manual PDF Extraction)",
+    "sourceReference": "https://railway.gov.bd/site/page/87e1a3bc-1188-444a-935f-3312c145d5a7/-",
+    "verificationDate": "2026-12-11",
+    "verifiedBy": "pending-operator-verification",
+    "effectiveDate": "2026-12-11",
+    "dataStatus": "demo"
+  },
+  "allowOverwrite": false,
+  "stations": [
+    {
+      "code": "DA",
+      "name": "Dhaka (Kamalapur)",
+      "nameBn": "ঢাকা (কমলাপুর)",
+      "division": "Dhaka",
+      "district": "Dhaka",
+      "address": "Kamalapur, Motijheel, Dhaka 1000"
+    },
+    {
+      "code": "CGP",
+      "name": "Chattogram",
+      "nameBn": "চট্টগ্রাম",
+      "division": "Chattogram",
+      "district": "Chattogram",
+      "address": "Station Road, Chattogram 4000"
+    }
+  ],
+  "trains": [],
+  "routes": [],
+  "schedules": []
+}
