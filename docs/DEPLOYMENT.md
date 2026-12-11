@@ -40,6 +40,12 @@
 - `SSLCOMMERZ_FAIL_URL=https://api.yourdomain.com/api/v1/payments/sslcommerz/fail`
 - `SSLCOMMERZ_CANCEL_URL=https://api.yourdomain.com/api/v1/payments/sslcommerz/cancel`
 - `SSLCOMMERZ_IPN_URL=https://api.yourdomain.com/api/v1/payments/sslcommerz/ipn`
+- `GEMINI_API_KEY=<server-side Google AI Studio API key>`
+- `GEMINI_MODEL=gemini-3.5-flash-lite`
+- `GEMINI_TIMEOUT_MS=20000`
+- `GEMINI_MAX_OUTPUT_TOKENS=1024`
+
+> **Staging Readiness:** The application is **ready for controlled staging deployment** (Render backend + Vercel frontend + staging MongoDB Atlas) in `SSLCOMMERZ_MODE=sandbox` once hosting secrets are configured. **Live public ticketing remains blocked** until official Bangladesh Railway fares, SSLCommerz live merchant credentials, and live SMTP credentials are provisioned and verified.
 
 ---
 
